@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Preview host</title>
+  </head>
+  <body>
+    <!--
+      The preview host runs on its own origin. In Phase 5 this page becomes the
+      bridge that receives project files from the simulator and registers the
+      Service Worker that serves them.
+    -->
+    <p>Preview host is running.</p>
+    <script type="module" src="./src/bridge.ts"></script>
+  </body>
+</html>

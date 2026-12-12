@@ -1,0 +1,87 @@
+# Website Mockup Simulator
+
+A general-purpose tool for previewing any website inside realistic desktop, tablet and
+mobile device mockups. Drop in an HTML file, a ZIP or a folder (or enter a URL) and the
+actual website renders at the exact viewport you choose.
+
+Nothing in this project is tied to a particular client or website.
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) 22 or newer (`node --version`)
+- Chrome or Edge (primary supported browsers for now)
+
+## Getting started
+
+```bash
+npm install
+npm run dev
+```
+
+`npm run dev` starts **two** local servers:
+
+| URL                               | What it is                                                         |
+| --------------------------------- | ------------------------------------------------------------------ |
+| http://localhost:5173             | The simulator app: open this one                                   |
+| http://localhost:5174/bridge.html | The preview host, which serves uploaded websites (used internally) |
+
+Press `Ctrl+C` to stop both.
+
+## Scripts
+
+| Command             | Purpose                                                        |
+| ------------------- | -------------------------------------------------------------- |
+| `npm run dev`       | Start the app and the preview host together                    |
+| `npm run build`     | Type-check, then build both into `dist/app` and `dist/preview` |
+| `npm run typecheck` | Run the TypeScript compiler without building                   |
+| `npm run lint`      | Check code with ESLint                                         |
+| `npm run format`    | Format all files with Prettier                                 |
+| `npm test`          | Run unit tests once (`npm run test:watch` to keep watching)    |
+
+## Configuration
+
+Copy `.env.example` to `.env.local` to override settings.
+
+- `VITE_PREVIEW_ORIGIN`: the origin that serves uploaded websites. It defaults to
+  `http://localhost:5174` during development and **must** differ from the app's origin.
+
+## Architecture in brief
+
+The simulator runs on **two origins**:
+
+1. **App origin**: the trusted simulator UI. It stores your projects in the browser
+   (IndexedDB).
+2. **Preview origin**: a small separate site. A Service Worker there acts as a virtual
+   web server for the uploaded files, so relative paths, CSS, fonts, scripts and links
+   between pages work as they would on a real host.
+
+Because the uploaded website runs on a different origin, inside a sandboxed iframe,
+its scripts cannot read the simulator's data or control its interface.
+
+```
+shared/         Code used by both origins (limits, message protocol)
+src/            The simulator app (React + TypeScript)
+  styles/       Design tokens (light + dark), reset and global styles
+preview-host/   The isolated preview origin (bridge page + Service Worker)
+scripts/        Developer scripts (dev server launcher)
+tests/          Test setup, end-to-end tests and test fixtures
+```
+
+## Security note
+
+Uploaded websites are treated as untrusted and isolated from the simulator, but this is a
+**preview tool for your own or trusted sites**, not a malware sandbox. An uploaded site can
+still use CPU heavily, make network requests, and read other projects stored on the
+preview origin.
+
+## Roadmap
+
+0. ✅ Project setup
+1. Design system and app shell (light/dark toggle, layout, first-run drop zone)
+2. Device preview engine (presets, rotation, scaling, URL mode)
+3. Upload and ZIP extraction (validation, path safety)
+4. Project storage and management
+5. Preview host: rendering uploaded multi-file websites
+6. Diagnostics (missing files, JavaScript errors, blocked embeds)
+7. Polish (animations, shortcuts, accessibility, export/import)
+8. End-to-end tests and deployment (Cloudflare Pages)
