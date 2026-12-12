@@ -1,3 +1,5 @@
+import { UserError } from '../../errors';
+
 /** One file of an uploaded website. */
 export interface ProjectFile {
   /** Clean path relative to the website's root, e.g. "css/app.css". */
@@ -33,7 +35,7 @@ export interface IngestedSite {
 }
 
 export interface IngestProgress {
-  step: 'reading' | 'extracting';
+  step: 'reading' | 'extracting' | 'saving';
   /** 0 to 1, or null when the total isn't known yet. */
   fraction: number | null;
 }
@@ -43,7 +45,7 @@ export interface IngestOptions {
   onProgress?: (progress: IngestProgress) => void;
 }
 
-/** An upload was refused. The message is written for the user. */
-export class IngestError extends Error {
+/** An upload was refused. */
+export class IngestError extends UserError {
   override name = 'IngestError';
 }

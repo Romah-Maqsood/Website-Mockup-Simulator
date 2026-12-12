@@ -1,22 +1,26 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+/** The open dialog, if any. Only one can be open at a time. */
+export type OpenDialog =
+  { type: 'new' } | { type: 'replace' | 'rename' | 'delete'; projectId: string };
+
 interface LayoutState {
   sidebarCollapsed: boolean;
-  newProjectOpen: boolean;
+  dialog: OpenDialog | null;
   toggleSidebar: () => void;
-  openNewProject: () => void;
-  closeNewProject: () => void;
+  openDialog: (dialog: OpenDialog) => void;
+  closeDialog: () => void;
 }
 
 export const useLayoutStore = create<LayoutState>()(
   persist(
     (set) => ({
       sidebarCollapsed: false,
-      newProjectOpen: false,
+      dialog: null,
       toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
-      openNewProject: () => set({ newProjectOpen: true }),
-      closeNewProject: () => set({ newProjectOpen: false }),
+      openDialog: (dialog) => set({ dialog }),
+      closeDialog: () => set({ dialog: null }),
     }),
     {
       name: 'wms-layout',

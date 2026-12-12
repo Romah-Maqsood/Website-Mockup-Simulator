@@ -1,24 +1,45 @@
+import { DatabaseZap } from 'lucide-react';
 import { IngestProgress } from '../features/ingest/IngestProgress';
-import { useIngestStore } from '../features/ingest/ingestStore';
-import { SiteSummary } from '../features/ingest/SiteSummary';
 import { PreviewStage } from '../features/preview/PreviewStage';
-import { usePreviewStore } from '../features/preview/previewStore';
+import { useActiveProject, useProjectStore } from '../features/projects/projectStore';
+import { SiteSummary } from '../features/projects/SiteSummary';
+import { Button } from '../ui/Button';
+import { EmptyState } from '../ui/EmptyState';
 import { FirstRun } from './FirstRun';
 import styles from './Stage.module.css';
 
-/** The central area: the device mockup, an uploaded website, or the first-run drop zone. */
+/** The central area: the open project, or the first-run drop zone. */
 export function Stage() {
-  const source = usePreviewStore((state) => state.source);
-  const site = useIngestStore((state) => state.site);
+  const project = useActiveProject();
 
   return (
     <section className={styles.stage} aria-label="Preview">
-      {source ? (
-        <PreviewStage source={source} />
+      {project?.kind === 'url' ? (
+        <PreviewStage source={project} />
       ) : (
-        <div className={styles.scroller}>{site ? <SiteSummary site={site} /> : <FirstRun />}</div>
+        <div className={styles.scroller}>
+          {project ? <SiteSummary project={project} /> : <NoProjects />}
+        </div>
       )}
       <IngestProgress />
     </section>
   );
+}
+
+function NoProjects() {
+  const status = useProjectStore((state) => state.status);
+  const load = useProjectStore((state) => state.load);
+
+  if (status === 'loading') return null; // Takes a moment; avoids a flash of the drop zone.
+  if (status === 'failed') {
+    return (
+      <EmptyState
+        icon={<DatabaseZap />}
+        title="Saved projects can’t be opened"
+        description="The browser isn’t allowing access to its storage. This can happen in private windows or when site data is blocked."
+        actions={<Button onClick={() => void load()}>Try again</Button>}
+      />
+    );
+  }
+  return <FirstRun />;
 }

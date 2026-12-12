@@ -63,6 +63,7 @@ shared/         Code used by both origins (limits, message protocol)
 src/            The simulator app (React + TypeScript)
   app/          Layout shell: sidebar, toolbar, stage, status bar, dialogs
   features/     Feature modules (theme, ingest/drag-and-drop, later devices and preview)
+  storage/      Saved projects (IndexedDB)
   ui/           Reusable components (Button, Dialog, SegmentedControl, Toast, ...)
   styles/       Design tokens (light + dark), reset and global styles
 preview-host/   The isolated preview origin (bridge page + Service Worker)
@@ -100,8 +101,16 @@ Dropped or picked files go through `src/features/ingest/` before anything else h
 
 Limits (in `shared/limits.ts`): 250 MB per upload, 500 MB once extracted, 5,000 files.
 
-For now uploads are kept in memory, so refreshing the page closes them. Saving arrives with
-project storage, and showing them in the device frames with the preview host (see Roadmap).
+Showing uploaded websites in the device frames arrives with the preview host (see Roadmap).
+
+## How projects are saved
+
+Projects are kept in this browser's IndexedDB, behind the `ProjectRepository` interface in
+`src/storage/`. Each change is a single transaction, so a failed or cancelled save leaves
+nothing behind. The open project and the device settings are remembered in `localStorage`.
+
+Saved projects belong to one browser on one computer, and clearing the browser's site data
+deletes them. Keep the original files; an export/import backup is planned for Phase 7.
 
 ## Security note
 
@@ -116,7 +125,7 @@ preview origin.
 1. ✅ Design system and app shell (light/dark toggle, layout, first-run drop zone)
 2. ✅ Device preview engine (presets, rotation, scaling, URL mode)
 3. ✅ Upload and ZIP extraction (validation, path safety)
-4. Project storage and management
+4. ✅ Project storage and management
 5. Preview host: rendering uploaded multi-file websites
 6. Diagnostics (missing files, JavaScript errors, blocked embeds)
 7. Polish (animations, shortcuts, accessibility, export/import)

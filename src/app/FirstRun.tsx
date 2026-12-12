@@ -8,7 +8,7 @@ import styles from './FirstRun.module.css';
 /** Shown until the first website is added: the whole stage invites a drop. */
 export function FirstRun() {
   const handleUpload = useUploadHandler();
-  const openNewProject = useLayoutStore((state) => state.openNewProject);
+  const openDialog = useLayoutStore((state) => state.openDialog);
 
   return (
     <div className={styles.firstRun}>
@@ -28,7 +28,7 @@ export function FirstRun() {
         size="sm"
         icon={<Globe />}
         className={styles.urlLink}
-        onClick={openNewProject}
+        onClick={() => openDialog({ type: 'new' })}
       >
         Or preview a website address
       </Button>

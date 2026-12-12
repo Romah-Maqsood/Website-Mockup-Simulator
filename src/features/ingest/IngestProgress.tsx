@@ -3,7 +3,11 @@ import { ProgressBar } from '../../ui/ProgressBar';
 import { useIngestStore } from './ingestStore';
 import styles from './IngestProgress.module.css';
 
-const STEP_LABELS = { reading: 'Reading files…', extracting: 'Extracting files…' } as const;
+const STEP_LABELS = {
+  reading: 'Reading files…',
+  extracting: 'Extracting files…',
+  saving: 'Saving…',
+} as const;
 
 /** Covers the stage while an upload is being read. */
 export function IngestProgress() {

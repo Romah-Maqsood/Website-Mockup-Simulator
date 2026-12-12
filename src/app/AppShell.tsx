@@ -1,8 +1,10 @@
+import { useEffect } from 'react';
 import { DropOverlay } from '../features/ingest/DropOverlay';
 import { useWindowDrop } from '../features/ingest/useWindowDrop';
+import { useProjectStore } from '../features/projects/projectStore';
 import { cx } from '../ui/cx';
 import { ToastRegion } from '../ui/ToastRegion';
-import { NewProjectDialog } from './NewProjectDialog';
+import { ProjectDialogs } from './ProjectDialogs';
 import { Sidebar } from './Sidebar';
 import { Stage } from './Stage';
 import { StatusBar } from './StatusBar';
@@ -16,6 +18,16 @@ export function AppShell() {
   const handleUpload = useUploadHandler();
   useWindowDrop(handleUpload);
 
+  // Read saved projects at startup, and again on return to this window in case
+  // they were changed in another tab.
+  const load = useProjectStore((state) => state.load);
+  useEffect(() => {
+    const reload = () => void load();
+    reload();
+    window.addEventListener('focus', reload);
+    return () => window.removeEventListener('focus', reload);
+  }, [load]);
+
   return (
     <div className={cx(styles.shell, sidebarCollapsed && styles.collapsed)}>
       <Sidebar />
@@ -24,7 +36,7 @@ export function AppShell() {
         <Stage />
         <StatusBar />
       </main>
-      <NewProjectDialog />
+      <ProjectDialogs />
       <DropOverlay />
       <ToastRegion />
     </div>

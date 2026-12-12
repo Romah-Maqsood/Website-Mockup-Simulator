@@ -1,36 +1,28 @@
-import { ExternalLink, FolderOpen, Globe, RefreshCw, X } from 'lucide-react';
+import { ExternalLink, FolderOpen, Globe, RefreshCw } from 'lucide-react';
 import { DeviceControls } from '../features/devices/DeviceControls';
-import { useIngestStore } from '../features/ingest/ingestStore';
 import { openInNewTab, usePreviewStore } from '../features/preview/previewStore';
+import { useActiveProject } from '../features/projects/projectStore';
 import { IconButton } from '../ui/IconButton';
 import styles from './Toolbar.module.css';
 
 export function Toolbar() {
-  const source = usePreviewStore((state) => state.source);
-  const site = useIngestStore((state) => state.site);
-  const clearSite = useIngestStore((state) => state.clear);
-  const { reload, close } = usePreviewStore.getState();
+  const project = useActiveProject();
+  const reload = usePreviewStore((state) => state.reload);
+  // Uploaded websites can't be shown in the device frames yet.
+  const source = project?.kind === 'url' ? project : null;
   const disabled = source === null;
+  const Icon = project?.kind === 'url' ? Globe : FolderOpen;
 
   return (
     <header className={styles.toolbar}>
       <div className={styles.layout}>
         <div className={styles.project}>
-          {source ? (
+          {project ? (
             <>
-              <Globe className={styles.projectIcon} size={15} aria-hidden="true" />
-              <span className={styles.projectName} title={source.url}>
-                {source.name}
+              <Icon className={styles.projectIcon} size={15} aria-hidden="true" />
+              <span className={styles.projectName} title={project.name}>
+                {project.name}
               </span>
-              <IconButton label="Close preview" icon={<X />} size="sm" onClick={close} />
-            </>
-          ) : site ? (
-            <>
-              <FolderOpen className={styles.projectIcon} size={15} aria-hidden="true" />
-              <span className={styles.projectName} title={site.name}>
-                {site.name}
-              </span>
-              <IconButton label="Close website" icon={<X />} size="sm" onClick={clearSite} />
             </>
           ) : (
             <span className={styles.projectEmpty}>No project selected</span>

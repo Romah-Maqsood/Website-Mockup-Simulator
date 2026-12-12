@@ -1,6 +1,6 @@
 import { DropZone } from '../features/ingest/DropZone';
-import { useIngestStore } from '../features/ingest/ingestStore';
-import { usePreviewStore } from '../features/preview/previewStore';
+import { useProjectStore } from '../features/projects/projectStore';
+import { runProjectAction } from '../features/projects/runProjectAction';
 import { UrlForm } from '../features/url/UrlForm';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
@@ -9,9 +9,9 @@ import { useUploadHandler } from './useUploadHandler';
 import styles from './NewProjectDialog.module.css';
 
 export function NewProjectDialog() {
-  const open = useLayoutStore((state) => state.newProjectOpen);
-  const close = useLayoutStore((state) => state.closeNewProject);
-  const openUrl = usePreviewStore((state) => state.openUrl);
+  const open = useLayoutStore((state) => state.dialog?.type === 'new');
+  const close = useLayoutStore((state) => state.closeDialog);
+  const addUrl = useProjectStore((state) => state.addUrl);
   const handleUpload = useUploadHandler();
 
   return (
@@ -28,9 +28,8 @@ export function NewProjectDialog() {
       </div>
       <UrlForm
         onSubmit={(url, name) => {
-          useIngestStore.getState().clear();
-          openUrl(url, name);
           close();
+          void runProjectAction(addUrl(url, name));
         }}
       />
     </Dialog>
