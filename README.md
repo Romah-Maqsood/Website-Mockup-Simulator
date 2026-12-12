@@ -61,6 +61,9 @@ its scripts cannot read the simulator's data or control its interface.
 ```
 shared/         Code used by both origins (limits, message protocol)
 src/            The simulator app (React + TypeScript)
+  app/          Layout shell: sidebar, toolbar, stage, status bar, dialogs
+  features/     Feature modules (theme, ingest/drag-and-drop, later devices and preview)
+  ui/           Reusable components (Button, Dialog, SegmentedControl, Toast, ...)
   styles/       Design tokens (light + dark), reset and global styles
 preview-host/   The isolated preview origin (bridge page + Service Worker)
 scripts/        Developer scripts (dev server launcher)
@@ -77,7 +80,7 @@ preview origin.
 ## Roadmap
 
 0. ✅ Project setup
-1. Design system and app shell (light/dark toggle, layout, first-run drop zone)
+1. ✅ Design system and app shell (light/dark toggle, layout, first-run drop zone)
 2. Device preview engine (presets, rotation, scaling, URL mode)
 3. Upload and ZIP extraction (validation, path safety)
 4. Project storage and management

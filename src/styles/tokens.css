@@ -6,8 +6,8 @@
 :root {
   /* Typography */
   --font-sans:
-    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    sans-serif;
+    'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
@@ -48,8 +48,16 @@
 
   /* Layout */
   --sidebar-width: 264px;
+  --sidebar-rail-width: 60px;
   --toolbar-height: 56px;
   --statusbar-height: 32px;
+  --control-height: 32px;
+
+  /* Stacking */
+  --z-sidebar: 10;
+  --z-tooltip: 40;
+  --z-overlay: 50;
+  --z-toast: 60;
 
   /* Colors — light theme */
   color-scheme: light;
@@ -72,6 +80,11 @@
   --color-warning: #b45309;
   --color-danger: #dc2626;
   --color-focus-ring: rgb(79 70 229 / 0.45);
+  --color-segment-active: #ffffff;
+  --color-tooltip-bg: #1b1d22;
+  --color-tooltip-text: #f5f6f7;
+  --color-overlay: rgb(247 247 248 / 0.78);
+  --color-backdrop: rgb(15 17 21 / 0.42);
 
   /* Device frames */
   --color-device-body: #1c1d21;
@@ -105,6 +118,11 @@
   --color-warning: #fbbf24;
   --color-danger: #f87171;
   --color-focus-ring: rgb(129 140 248 / 0.5);
+  --color-segment-active: #2a2c32;
+  --color-tooltip-bg: #ecedef;
+  --color-tooltip-text: #15171a;
+  --color-overlay: rgb(10 11 13 / 0.78);
+  --color-backdrop: rgb(0 0 0 / 0.6);
 
   --color-device-body: #2a2c31;
   --color-device-edge: #44474f;

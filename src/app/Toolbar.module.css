@@ -1,0 +1,88 @@
+/* The toolbar is a size container so its contents can adapt to its width. */
+.toolbar {
+  container-type: inline-size;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  height: 100%;
+  padding: 0 var(--space-4);
+}
+
+.project {
+  min-width: 0;
+}
+
+.projectName,
+.projectEmpty {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.projectName {
+  font-weight: var(--weight-semibold);
+}
+
+.projectEmpty {
+  color: var(--color-text-subtle);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.controls > * {
+  flex: none;
+}
+
+.dimensions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.dimension {
+  width: 78px;
+}
+
+.times {
+  color: var(--color-text-subtle);
+}
+
+.divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--space-1);
+  background: var(--color-border);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+/* Narrow windows: give the controls the room the project title was using. */
+@container (max-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+  }
+
+  .project {
+    display: none;
+  }
+
+  .divider {
+    display: none;
+  }
+}

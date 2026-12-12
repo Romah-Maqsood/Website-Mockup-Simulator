@@ -1,0 +1,11 @@
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: var(--space-8);
+  overflow: auto;
+  background-color: var(--color-stage);
+  background-image: radial-gradient(var(--color-stage-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}

@@ -1,0 +1,60 @@
+.wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.bubble {
+  position: absolute;
+  z-index: var(--z-tooltip);
+  padding: 5px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-tooltip-bg);
+  color: var(--color-tooltip-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: var(--shadow-md);
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+  transition-delay: 0ms;
+}
+
+.bottom {
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translate(-50%, -2px);
+}
+
+.top {
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translate(-50%, 2px);
+}
+
+.right {
+  top: 50%;
+  left: calc(100% + 8px);
+  transform: translate(-2px, -50%);
+}
+
+.wrapper:hover > .bubble,
+.wrapper:has(:focus-visible) > .bubble {
+  opacity: 1;
+  transition-delay: 350ms;
+}
+
+.wrapper:hover > .bottom,
+.wrapper:has(:focus-visible) > .bottom,
+.wrapper:hover > .top,
+.wrapper:has(:focus-visible) > .top {
+  transform: translate(-50%, 0);
+}
+
+.wrapper:hover > .right,
+.wrapper:has(:focus-visible) > .right {
+  transform: translate(0, -50%);
+}

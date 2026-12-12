@@ -1,0 +1,93 @@
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--control-height);
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: calc(var(--radius-md) - 3px);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.segment:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.segment[aria-checked='true'] {
+  background: var(--color-segment-active);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.segment:focus-visible {
+  outline-offset: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.iconOnly {
+  width: 30px;
+  padding: 0;
+}
+
+.sm {
+  height: 28px;
+  padding: 2px;
+}
+
+.sm .iconOnly {
+  width: 26px;
+}
+
+.sm .icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.disabled {
+  opacity: 0.5;
+}
+
+/* Icons only when the nearest CSS container (e.g. the toolbar) is narrow. */
+@container (max-width: 1040px) {
+  .compactWhenNarrow .label {
+    display: none;
+  }
+
+  .compactWhenNarrow .segment {
+    width: 30px;
+    padding: 0;
+  }
+}
+
+.disabled .segment {
+  cursor: not-allowed;
+}

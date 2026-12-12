@@ -1,0 +1,29 @@
+import { Lock, Monitor, Smartphone, Tablet } from 'lucide-react';
+import { DropZone } from '../features/ingest/DropZone';
+import { useUploadHandler } from './useUploadHandler';
+import styles from './FirstRun.module.css';
+
+/** Shown until the first website is added: the whole stage invites a drop. */
+export function FirstRun() {
+  const handleUpload = useUploadHandler();
+
+  return (
+    <div className={styles.firstRun}>
+      <div className={styles.devices} aria-hidden="true">
+        <Monitor />
+        <Tablet />
+        <Smartphone />
+      </div>
+      <h1 className={styles.title}>Preview any website on any device</h1>
+      <p className={styles.lead}>
+        Drop an HTML file, a ZIP, or a website folder anywhere in this window. It opens straight
+        away at real desktop, tablet and mobile sizes.
+      </p>
+      <DropZone onFiles={handleUpload} />
+      <p className={styles.note}>
+        <Lock size={13} aria-hidden="true" />
+        Files stay on this computer. Nothing is uploaded to a server.
+      </p>
+    </div>
+  );
+}
