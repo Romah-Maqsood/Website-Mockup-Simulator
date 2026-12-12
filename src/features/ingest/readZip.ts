@@ -7,7 +7,7 @@ import {
 import { mimeFor } from '../../../shared/mime';
 import { crc32 } from './crc32';
 import { LimitTracker } from './limitTracker';
-import { isJunkPath, normalizePath } from './normalizePath';
+import { isJunkPath, normalizePath } from '../../../shared/normalizePath';
 import {
   IngestError,
   type IngestOptions,

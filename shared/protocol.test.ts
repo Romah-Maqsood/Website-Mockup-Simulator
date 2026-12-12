@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isBridgeRequest } from './protocol';
+import { isBridgeRequest } from './protocol.ts';
 
 describe('isBridgeRequest', () => {
   const file = { path: 'index.html', mime: 'text/html', blob: new Blob(['x']) };

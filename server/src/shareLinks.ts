@@ -7,8 +7,8 @@ import {
   type SharedConcept,
   type ShareLink,
   type ShareLinkInput,
-} from '../../shared/shareLinks';
-import { hashPassword, verifyPassword } from './passwords';
+} from '../../shared/shareLinks.ts';
+import { hashPassword, verifyPassword } from './passwords.ts';
 
 // Client links in the database: creating, listing and revoking them, and
 // deciding whether a visitor gets in.

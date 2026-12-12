@@ -1,7 +1,7 @@
 import { MAX_PATH_LENGTH, MAX_UPLOAD_BYTES } from '../../../shared/limits';
 import { mimeFor } from '../../../shared/mime';
 import { LimitTracker } from './limitTracker';
-import { isJunkName, isJunkPath, normalizePath } from './normalizePath';
+import { isJunkName, isJunkPath, normalizePath } from '../../../shared/normalizePath';
 import { IngestError, type IngestOptions, type ProjectFile, type ReadResult } from './types';
 
 /** Applies the shared path rules and limits to files as they are found. */

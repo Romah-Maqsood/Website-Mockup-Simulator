@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, describe, expect, it } from 'vitest';
-import { isToken, type ShareLinkInput } from '../../shared/shareLinks';
+import { isToken, type ShareLinkInput } from '../../shared/shareLinks.ts';
 import {
   ATTEMPTS_WINDOW_MS,
   createShareLink,
@@ -9,8 +9,8 @@ import {
   MAX_ATTEMPTS,
   openShareLink,
   revokeShareLink,
-} from './shareLinks';
-import { openLocalDatabase } from '../local/localDatabase';
+} from './shareLinks.ts';
+import { openLocalDatabase } from '../local/localDatabase.ts';
 
 const NOW = 1_800_000_000_000;
 const IP = '203.0.113.7';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkShareLinkInput, expiryAfter, isToken, SHARE_LIMITS, statusOf } from './shareLinks';
+import { checkShareLinkInput, expiryAfter, isToken, SHARE_LIMITS, statusOf } from './shareLinks.ts';
 
 const NOW = 1_800_000_000_000;
 

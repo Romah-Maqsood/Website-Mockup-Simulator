@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { serveFile, type FindFile } from './serveFile';
+import { serveFile, type Website } from './serveFile.ts';
+import { parseSitePath } from './sitePath.ts';
 
 const files: Record<string, string> = {
   'index.html': 'home',
@@ -10,15 +11,26 @@ const files: Record<string, string> = {
   'img/a b.txt': '0123456789',
 };
 
-const find: FindFile = async (contentId, path) => {
-  const content = contentId === 'site' ? files[path] : undefined;
-  return content === undefined
-    ? undefined
-    : new Response(content, { headers: { 'Content-Type': 'text/plain' } });
+const website: Website = {
+  base: '/p/site',
+  find: async (path) => {
+    const content = files[path];
+    if (content === undefined) return undefined;
+    return {
+      contentType: 'text/plain',
+      size: () => content.length,
+      body: async (part) =>
+        part ? content.slice(part.offset, part.offset + part.length) : content,
+    };
+  },
 };
 
 const get = (path: string, init?: RequestInit) =>
-  serveFile(new Request(`http://preview.test${path}`, init), find);
+  serveFile(
+    new Request(`http://preview.test${path}`, init),
+    website,
+    parseSitePath(new URL(path, 'http://preview.test').pathname)!.path,
+  );
 
 describe('serveFile', () => {
   it.each([
@@ -44,11 +56,10 @@ describe('serveFile', () => {
     expect(response.headers.get('location')).toBe(`http://preview.test${target}`);
   });
 
-  it('answers 404 for missing files and other websites, without running their names', async () => {
+  it('answers 404 for missing files, without running their names', async () => {
     const response = await get('/p/site/%3Cscript%3Ealert(1)%3C/script%3E');
     expect(response.status).toBe(404);
     expect(await response.text()).not.toContain('<script>');
-    expect((await get('/p/other/index.html')).status).toBe(404);
   });
 
   it('explains that forms need a server', async () => {

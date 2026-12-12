@@ -48,7 +48,9 @@ class LocalStatement {
 
 /** Opens a database with all migrations applied. ":memory:" gives an empty, temporary one. */
 export function openLocalDatabase(path: string): { db: D1Database; close: () => void } {
-  const database = new DatabaseSync(path);
+  // The app and the preview host each open the file, so they may have to wait for each other.
+  const database = new DatabaseSync(path, { timeout: 5000 });
+  database.exec('PRAGMA journal_mode = WAL');
 
   const inTransaction = <T>(work: () => T): T => {
     database.exec('BEGIN IMMEDIATE');
@@ -63,16 +65,16 @@ export function openLocalDatabase(path: string): { db: D1Database; close: () => 
   };
 
   // SQLite keeps a number for our use: how many migrations have been applied.
-  const { user_version: applied } = database.prepare('PRAGMA user_version').get() as {
-    user_version: number;
-  };
-  for (const [index, file] of readdirSync(MIGRATIONS).sort().entries()) {
-    if (index < applied) continue;
-    inTransaction(() => {
+  inTransaction(() => {
+    const { user_version: applied } = database.prepare('PRAGMA user_version').get() as {
+      user_version: number;
+    };
+    const files = readdirSync(MIGRATIONS).sort();
+    for (const file of files.slice(applied)) {
       database.exec(readFileSync(resolve(MIGRATIONS, file), 'utf8'));
-      database.exec(`PRAGMA user_version = ${index + 1}`);
-    });
-  }
+    }
+    database.exec(`PRAGMA user_version = ${files.length}`);
+  });
 
   const db = {
     prepare: (sql: string) => new LocalStatement(database, sql),

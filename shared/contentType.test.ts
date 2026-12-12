@@ -1,9 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { contentType } from './siteCache';
+import { contentType } from './contentType.ts';
 
-const typeOf = (mime: string, ...parts: BlobPart[]) =>
-  contentType({ path: 'x', mime, blob: new Blob(parts) });
+const typeOf = (mime: string, ...parts: BlobPart[]) => contentType({ mime, blob: new Blob(parts) });
 
 describe('contentType', () => {
   it('labels UTF-8 text', async () => {

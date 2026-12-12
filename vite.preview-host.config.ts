@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { defineConfig, type Connect, type Plugin } from 'vite';
+import { localServer } from './server/local/localServer.ts';
 
 // Build/dev configuration for the preview host: a separate origin that serves
 // uploaded (untrusted) websites, isolated from the simulator app.
@@ -33,13 +34,18 @@ export default defineConfig({
   appType: 'mpa',
   // Settings live in the project's root folder, next to the app's.
   envDir: import.meta.dirname,
-  plugins: [hostRules()],
+  plugins: [localServer('preview'), hostRules()],
   // A separate dependency cache: sharing the app's cache makes the two dev
   // servers invalidate each other's pre-bundled dependencies (blank page).
   cacheDir: resolve(import.meta.dirname, 'node_modules/.vite-preview-host'),
   server: {
     port: 5174,
     strictPort: true,
+    fs: {
+      // Uploaded websites share this server's origin, so they can read whatever
+      // it serves. Only the preview host's own code, never the project folder.
+      allow: [root, resolve(import.meta.dirname, 'shared')],
+    },
   },
   preview: {
     port: 4174,

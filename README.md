@@ -47,6 +47,11 @@ Copy `.env.example` to `.env.local` to override settings.
 - `VITE_PREVIEW_ORIGIN`: the origin that serves uploaded websites. It defaults to
   `http://localhost:5174` during development and **must** differ from the app's origin.
 
+- `ADMIN_PASSPHRASE`: the passphrase for client links, at least 12 characters. The feature is
+  off until you set it. Never put `VITE_` in front: that would publish it.
+
+Restart `npm run dev` after changing settings.
+
 ## Architecture in brief
 
 The simulator runs on **two origins**:
@@ -69,7 +74,10 @@ src/            The simulator app (React + TypeScript)
   ui/           Reusable components (Button, Dialog, SegmentedControl, Toast, ...)
   styles/       Design tokens (light + dark), reset and global styles
 preview-host/   The isolated preview origin (bridge page + Service Worker)
-server/         Client links (in progress): database and access rules, for Cloudflare
+server/         Client links (in progress): the server that decides who sees shared designs
+  src/          The server itself; runs on Cloudflare and on your computer
+  local/        Stand-ins for Cloudflare's database and file storage, for `npm run dev`
+  migrations/   Database tables
 scripts/        Developer scripts (dev server launcher)
 tests/          Test setup, end-to-end tests and test fixtures
 ```
@@ -136,6 +144,27 @@ nothing behind. The open project and the device settings are remembered in `loca
 
 Saved projects belong to one browser on one computer, and clearing the browser's site data
 deletes them. Keep the original files; an export/import backup is planned for Phase 7.
+
+## How client links work
+
+In progress: the server works, the admin panel and the client page come next.
+
+Your projects stay in your browser. Only the ones you share are copied to the server, which
+checks every request before sending anything:
+
+1. The client's browser sends the link's token (and password) to `/api/visit`. If they are
+   right, that counts as one view and starts a visit of up to 8 hours, which survives reloads.
+2. The visit gets a ticket that works once, for a minute. The preview origin swaps it for a
+   private cookie and opens the website at `/s/<visit>/<project>/`.
+3. Every file needs that cookie, and the link is checked again each time. A copied address
+   doesn't work elsewhere, and revoking a link works at once, also for pages that are open.
+
+The admin API only accepts requests from the app's own origin, so an uploaded website can't use
+your login. On your computer everything is kept in `.local-server/` (ignored by Git).
+
+Limits: 100 MB per shared file (Cloudflare's limit for one request). Websites that change their
+address with `pushState` and then load root-relative files may miss those files. And no system
+can stop a client from taking screenshots or saving pages they're allowed to see.
 
 ## Security note
 

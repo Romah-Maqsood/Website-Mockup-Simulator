@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { openLocalDatabase } from './localDatabase';
+import { openLocalDatabase } from './localDatabase.ts';
 
 const folder = mkdtempSync(join(tmpdir(), 'local-database-'));
 afterAll(() => rmSync(folder, { recursive: true, force: true }));

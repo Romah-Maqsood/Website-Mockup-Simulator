@@ -4,5 +4,5 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.server.tsbuildinfo",
     "noUncheckedIndexedAccess": true
   },
-  "include": ["server", "shared/shareLinks.ts"]
+  "include": ["server"]
 }

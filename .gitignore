@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Client links on this computer (database and shared files)
+.local-server/
+
 # Build output
 dist/
 coverage/

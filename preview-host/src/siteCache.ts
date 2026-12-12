@@ -1,3 +1,6 @@
+import { contentType } from '../../shared/contentType';
+import { FALLBACK_MIME } from '../../shared/mime';
+import type { FoundFile } from '../../shared/serveFile';
 import { sitePath } from '../../shared/sitePath';
 import type { SiteFile } from '../../shared/protocol';
 
@@ -17,28 +20,21 @@ export async function isStored(contentId: string): Promise<boolean> {
   return (await cache.match(COMPLETE_MARK)) !== undefined;
 }
 
-export async function findFile(contentId: string, path: string): Promise<Response | undefined> {
+export async function findFile(contentId: string, path: string): Promise<FoundFile | undefined> {
   // Checked first, because opening a cache creates it.
   if (!(await caches.has(cacheName(contentId)))) return undefined;
   const cache = await caches.open(cacheName(contentId));
-  return cache.match(sitePath(contentId, path));
-}
+  const response = await cache.match(sitePath(contentId, path));
+  if (!response) return undefined;
 
-const isText = (mime: string) =>
-  mime.startsWith('text/') || /^(application|image)\/.*(json|xml)$/.test(mime);
-
-/**
- * Like most web hosts, labels text as UTF-8, unless it isn't: then the page's
- * own declaration decides.
- */
-export async function contentType({ blob, mime }: SiteFile): Promise<string> {
-  if (!isText(mime)) return mime;
-  try {
-    new TextDecoder('utf-8', { fatal: true }).decode(await blob.arrayBuffer());
-    return `${mime}; charset=utf-8`;
-  } catch {
-    return mime;
-  }
+  let blob: Promise<Blob> | undefined;
+  const asBlob = () => (blob ??= response.blob());
+  return {
+    contentType: response.headers.get('Content-Type') ?? FALLBACK_MIME,
+    size: async () => (await asBlob()).size,
+    body: async (part) =>
+      part ? (await asBlob()).slice(part.offset, part.offset + part.length) : response.body,
+  };
 }
 
 export async function storeSite(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FALLBACK_MIME, isUnrecognisedType, mimeFor } from './mime';
+import { FALLBACK_MIME, isUnrecognisedType, mimeFor } from './mime.ts';
 
 describe('mimeFor', () => {
   it('goes by the last extension, ignoring case', () => {

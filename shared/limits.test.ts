@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_UPLOAD_BYTES, VIEWPORT_LIMITS, formatBytes } from './limits';
+import { MAX_UPLOAD_BYTES, VIEWPORT_LIMITS, formatBytes } from './limits.ts';
 
 describe('limits', () => {
   it('allows uploads up to 250 MB', () => {

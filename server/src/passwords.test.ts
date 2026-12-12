@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { hashPassword, verifyPassword } from './passwords';
+import { hashPassword, verifyPassword } from './passwords.ts';
 
 describe('passwords', () => {
   it('accepts only the right password', async () => {

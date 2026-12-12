@@ -1,4 +1,4 @@
-import { MAX_PATH_LENGTH } from '../../../shared/limits';
+import { MAX_PATH_LENGTH } from './limits.ts';
 
 export type NormalizedPath =
   | { ok: true; path: string }

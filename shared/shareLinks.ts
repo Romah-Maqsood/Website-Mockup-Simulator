@@ -19,6 +19,28 @@ export interface SharedConcept {
   name: string;
 }
 
+/** The copy of a project that clients can be shown. */
+export interface SharedProject {
+  projectId: string;
+  contentId: string;
+  entryPath: string;
+  fileCount: number;
+  totalBytes: number;
+  uploadedAt: number;
+}
+
+/** The server's answer when someone opens a link. Never says why they were refused. */
+export type VisitReply =
+  | { status: 'denied' }
+  | { status: 'password-required' }
+  | {
+      status: 'granted';
+      visitId: string;
+      /** Opens "/enter" on the preview origin, once and within a minute. */
+      ticket: string;
+      concepts: Array<{ projectId: string; name: string; entryPath: string }>;
+    };
+
 /** What the admin fills in to create a link. */
 export interface ShareLinkInput {
   name: string;
@@ -77,6 +99,11 @@ export function isToken(value: unknown): value is string {
   return typeof value === 'string' && TOKEN.test(value);
 }
 
+/** Whether a value is safe to use as the id of a project or of its contents. */
+export function isProjectId(value: unknown): value is string {
+  return typeof value === 'string' && /^[\w-]{1,64}$/.test(value);
+}
+
 export type InputCheck = { ok: true; input: ShareLinkInput } | { ok: false; reason: string };
 
 const isName = (value: unknown): value is string =>
@@ -84,11 +111,7 @@ const isName = (value: unknown): value is string =>
 
 const isConcept = (value: unknown): value is SharedConcept => {
   const concept = value as Partial<SharedConcept> | null;
-  return (
-    typeof concept?.projectId === 'string' &&
-    /^[\w-]{1,64}$/.test(concept.projectId) &&
-    isName(concept.name)
-  );
+  return isProjectId(concept?.projectId) && isName(concept?.name);
 };
 
 /**

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_PATH_LENGTH } from '../../../shared/limits';
-import { isJunkPath, normalizePath } from './normalizePath';
+import { MAX_PATH_LENGTH } from './limits.ts';
+import { isJunkPath, normalizePath } from './normalizePath.ts';
 
 describe('normalizePath', () => {
   it.each([
