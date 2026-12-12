@@ -1,0 +1,188 @@
+.frame {
+  position: relative;
+  flex: none;
+}
+
+/* ---------- Desktop: a neutral browser window ---------- */
+
+.browser {
+  border: 1px solid var(--color-browser-border);
+  background: var(--color-browser-chrome);
+  box-shadow: var(--shadow-device);
+  overflow: hidden;
+}
+
+.browserBar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--color-browser-border);
+}
+
+.dots {
+  display: flex;
+  flex: none;
+  gap: 7px;
+}
+
+.dots span {
+  width: 11px;
+  height: 11px;
+  border-radius: var(--radius-full);
+  background: var(--color-browser-dot);
+}
+
+.address {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 560px;
+  height: 27px;
+  margin: 0 auto;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--color-browser-address);
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.address svg {
+  flex: none;
+  color: var(--color-text-subtle);
+}
+
+.addressText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Balances the dots so the address bar is truly centred. */
+.barSpacer {
+  flex: none;
+  width: 47px;
+}
+
+/* ---------- Tablet and phone: generic hardware ---------- */
+
+.tablet,
+.phone {
+  background: var(--color-device-body);
+  box-shadow:
+    var(--shadow-device),
+    inset 0 0 0 1px var(--color-device-edge),
+    inset 0 0 0 3px rgb(0 0 0 / 0.35);
+}
+
+.screen {
+  position: absolute;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.hardwareScreen {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+
+/* Tablet camera sits in the bezel: top in portrait, left in landscape. */
+.bezelCamera {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: #0b0c0e;
+  box-shadow: inset 0 0 0 2px #26282e;
+}
+
+.portrait .bezelCamera {
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.landscape .bezelCamera {
+  top: 50%;
+  left: 7px;
+  transform: translateY(-50%);
+}
+
+/* Phone camera is a small punch-hole inside the screen. */
+.punchHole {
+  position: absolute;
+  z-index: 1;
+  width: 11px;
+  height: 11px;
+  border-radius: var(--radius-full);
+  background: #050506;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.06);
+  pointer-events: none;
+}
+
+.portrait .punchHole {
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.landscape .punchHole {
+  top: 50%;
+  left: 11px;
+  transform: translateY(-50%);
+}
+
+/* Side buttons: right/left edges in portrait, bottom/top edges in landscape. */
+.button {
+  position: absolute;
+  border-radius: 2px;
+  background: var(--color-device-edge);
+}
+
+.portrait .power {
+  top: 24%;
+  right: -3px;
+  width: 3px;
+  height: 76px;
+}
+
+.portrait .volumeUp {
+  top: 18%;
+  left: -3px;
+  width: 3px;
+  height: 46px;
+}
+
+.portrait .volumeDown {
+  top: calc(18% + 58px);
+  left: -3px;
+  width: 3px;
+  height: 46px;
+}
+
+.landscape .power {
+  bottom: -3px;
+  left: 24%;
+  width: 76px;
+  height: 3px;
+}
+
+.landscape .volumeUp {
+  top: -3px;
+  right: 18%;
+  width: 46px;
+  height: 3px;
+}
+
+.landscape .volumeDown {
+  top: -3px;
+  right: calc(18% + 58px);
+  width: 46px;
+  height: 3px;
+}

@@ -1,11 +1,21 @@
 .stage {
   position: relative;
-  display: grid;
-  place-items: center;
   min-height: 0;
-  padding: var(--space-8);
-  overflow: auto;
+  overflow: hidden;
   background-color: var(--color-stage);
   background-image: radial-gradient(var(--color-stage-dot) 1px, transparent 1px);
   background-size: 20px 20px;
+}
+
+/* Centres its content, and scrolls when the window is too small for it. */
+.scroller {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: var(--space-8);
+  overflow: auto;
+}
+
+.scroller > * {
+  margin: auto;
 }

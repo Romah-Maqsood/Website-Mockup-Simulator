@@ -1,4 +1,5 @@
-import { MonitorSmartphone, PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react';
+import { Globe, MonitorSmartphone, PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react';
+import { usePreviewStore } from '../features/preview/previewStore';
 import { ThemeToggle } from '../features/theme/ThemeToggle';
 import { Button } from '../ui/Button';
 import { IconButton } from '../ui/IconButton';
@@ -17,6 +18,7 @@ export function Sidebar() {
   const collapsed = useLayoutStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useLayoutStore((state) => state.toggleSidebar);
   const openNewProject = useLayoutStore((state) => state.openNewProject);
+  const source = usePreviewStore((state) => state.source);
 
   if (collapsed) {
     return (
@@ -62,7 +64,18 @@ export function Sidebar() {
         <h2 id="projects-heading" className={styles.sectionTitle}>
           Projects
         </h2>
-        <p className={styles.sectionEmpty}>Websites you add will appear here.</p>
+        {source ? (
+          // Phase 4 replaces this with the full, saved project list.
+          <div className={styles.item} aria-current="true">
+            <Globe className={styles.itemIcon} size={15} aria-hidden="true" />
+            <span className={styles.itemText}>
+              <span className={styles.itemName}>{source.name}</span>
+              <span className={styles.itemMeta}>Website address</span>
+            </span>
+          </div>
+        ) : (
+          <p className={styles.sectionEmpty}>Websites you add will appear here.</p>
+        )}
       </section>
 
       <footer className={styles.footer}>

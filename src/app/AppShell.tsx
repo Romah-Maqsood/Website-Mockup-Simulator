@@ -16,16 +16,13 @@ export function AppShell() {
   const handleUpload = useUploadHandler();
   useWindowDrop(handleUpload);
 
-  // Replaced by the active project from the project store in Phase 4.
-  const activeProjectName: string | null = null;
-
   return (
     <div className={cx(styles.shell, sidebarCollapsed && styles.collapsed)}>
       <Sidebar />
       <main className={styles.main}>
-        <Toolbar projectName={activeProjectName} />
-        <Stage hasProject={activeProjectName !== null} />
-        <StatusBar projectName={activeProjectName} />
+        <Toolbar />
+        <Stage />
+        <StatusBar />
       </main>
       <NewProjectDialog />
       <DropOverlay />

@@ -7,6 +7,9 @@ const root = resolve(import.meta.dirname, 'preview-host');
 
 export default defineConfig({
   root,
+  // A separate dependency cache: sharing the app's cache makes the two dev
+  // servers invalidate each other's pre-bundled dependencies (blank page).
+  cacheDir: resolve(import.meta.dirname, 'node_modules/.vite-preview-host'),
   server: {
     port: 5174,
     strictPort: true,

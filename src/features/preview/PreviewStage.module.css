@@ -1,0 +1,22 @@
+/* Fills the stage. Its content box is the space available to the mockup. */
+.scroller {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: var(--space-8);
+  overflow: auto;
+}
+
+/* margin: auto centres when smaller, and stays scrollable when larger. */
+.sizer {
+  position: relative;
+  flex: none;
+  margin: auto;
+}
+
+.scaled {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}

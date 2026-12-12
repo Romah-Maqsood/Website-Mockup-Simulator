@@ -17,8 +17,32 @@
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
+}
+
+.group:last-child {
+  flex: none;
+}
+
+.group > span {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.strong {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+.muted {
+  color: var(--color-text-subtle);
+}
+
+.separator {
+  width: 3px;
+  height: 3px;
+  flex: none;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
 }
 
 .dot {

@@ -89,6 +89,10 @@
   /* Device frames */
   --color-device-body: #1c1d21;
   --color-device-edge: #3a3c42;
+  --color-browser-chrome: #eceef1;
+  --color-browser-border: #d3d7dd;
+  --color-browser-address: #ffffff;
+  --color-browser-dot: #cdd1d8;
 
   /* Shadows */
   --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
@@ -126,6 +130,10 @@
 
   --color-device-body: #2a2c31;
   --color-device-edge: #44474f;
+  --color-browser-chrome: #1f2126;
+  --color-browser-border: #33363d;
+  --color-browser-address: #2b2e34;
+  --color-browser-dot: #42454d;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);

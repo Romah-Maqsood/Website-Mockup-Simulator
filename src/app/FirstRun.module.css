@@ -51,11 +51,15 @@
   font-size: var(--text-lg);
 }
 
+.urlLink {
+  margin-top: var(--space-3);
+}
+
 .note {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: var(--space-4);
+  margin-top: var(--space-2);
   color: var(--color-text-subtle);
   font-size: var(--text-xs);
 }

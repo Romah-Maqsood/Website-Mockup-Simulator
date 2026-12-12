@@ -15,12 +15,21 @@
 }
 
 .project {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   min-width: 0;
+}
+
+.projectIcon {
+  flex: none;
+  color: var(--color-text-subtle);
 }
 
 .projectName,
 .projectEmpty {
   display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -32,37 +41,6 @@
 
 .projectEmpty {
   color: var(--color-text-subtle);
-}
-
-.controls {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.controls > * {
-  flex: none;
-}
-
-.dimensions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.dimension {
-  width: 78px;
-}
-
-.times {
-  color: var(--color-text-subtle);
-}
-
-.divider {
-  width: 1px;
-  height: 20px;
-  margin: 0 var(--space-1);
-  background: var(--color-border);
 }
 
 .actions {
@@ -79,10 +57,6 @@
   }
 
   .project {
-    display: none;
-  }
-
-  .divider {
     display: none;
   }
 }

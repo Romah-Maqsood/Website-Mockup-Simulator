@@ -70,6 +70,21 @@ scripts/        Developer scripts (dev server launcher)
 tests/          Test setup, end-to-end tests and test fixtures
 ```
 
+## How the device preview works
+
+- The website renders in an iframe set to the **exact viewport size** you choose (for
+  example 390 × 844). Its media queries and `window.innerWidth` see that real size.
+- The device frame is drawn around that viewport. The whole mockup is then scaled with a
+  CSS transform to fit the screen. Scaling changes only how big it looks, never the size
+  the website lays out at.
+- A `ResizeObserver` recalculates the scale whenever the available space changes.
+- Rotating swaps width and height. Switching device or rotating never reloads the site.
+
+Known limits: this simulates viewport size, not a real device. The user-agent string,
+device pixel ratio, touch-only input and `hover`/`pointer` media queries still reflect
+your computer. Some websites refuse to be shown inside another page (via
+`X-Frame-Options` or CSP `frame-ancestors`); use "Open in a new tab" for those.
+
 ## Security note
 
 Uploaded websites are treated as untrusted and isolated from the simulator, but this is a
@@ -81,7 +96,7 @@ preview origin.
 
 0. ✅ Project setup
 1. ✅ Design system and app shell (light/dark toggle, layout, first-run drop zone)
-2. Device preview engine (presets, rotation, scaling, URL mode)
+2. ✅ Device preview engine (presets, rotation, scaling, URL mode)
 3. Upload and ZIP extraction (validation, path safety)
 4. Project storage and management
 5. Preview host: rendering uploaded multi-file websites
