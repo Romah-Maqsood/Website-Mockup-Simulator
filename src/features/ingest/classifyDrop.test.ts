@@ -3,7 +3,6 @@ import { MAX_UPLOAD_BYTES } from '../../../shared/limits';
 import {
   classifyDataTransfer,
   classifyFiles,
-  describeUpload,
   type DropResult,
   type DropSource,
 } from './classifyDrop';
@@ -62,11 +61,14 @@ describe('classifyFiles', () => {
     expect(upload.name).toBe('my-site');
   });
 
-  it('rejects a picked folder without any HTML page', () => {
-    const reason = expectFail(
-      classifyFiles([makeFile('app.css', { relativePath: 'assets/app.css' })]),
+  it('leaves the size check of a picked folder to ingestion, after junk is removed', () => {
+    const upload = expectOk(
+      classifyFiles([
+        makeFile('index.html', { relativePath: 'my-site/index.html' }),
+        makeFile('pack', { relativePath: 'my-site/.git/pack', size: MAX_UPLOAD_BYTES + 1 }),
+      ]),
     );
-    expect(reason).toMatch(/no HTML page/);
+    expect(upload.kind).toBe('folder');
   });
 
   it('rejects an empty selection', () => {
@@ -147,16 +149,5 @@ describe('classifyDataTransfer', () => {
 
   it('works when the browser exposes no items list', () => {
     expect(expectOk(classifyDataTransfer({ files: [makeFile('site.zip')] })).kind).toBe('zip');
-  });
-});
-
-describe('describeUpload', () => {
-  it('describes each kind of upload', () => {
-    expect(describeUpload(expectOk(classifyFiles([makeFile('a.zip', { size: 2048 })])))).toBe(
-      'ZIP archive · 2 KB',
-    );
-    expect(describeUpload({ kind: 'folder', name: 'x', files: [], totalBytes: null })).toBe(
-      'Folder',
-    );
   });
 });

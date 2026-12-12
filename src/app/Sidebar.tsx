@@ -1,4 +1,13 @@
-import { Globe, MonitorSmartphone, PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react';
+import {
+  FolderOpen,
+  Globe,
+  MonitorSmartphone,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+} from 'lucide-react';
+import { countFiles } from '../features/ingest/countFiles';
+import { useIngestStore } from '../features/ingest/ingestStore';
 import { usePreviewStore } from '../features/preview/previewStore';
 import { ThemeToggle } from '../features/theme/ThemeToggle';
 import { Button } from '../ui/Button';
@@ -19,6 +28,11 @@ export function Sidebar() {
   const toggleSidebar = useLayoutStore((state) => state.toggleSidebar);
   const openNewProject = useLayoutStore((state) => state.openNewProject);
   const source = usePreviewStore((state) => state.source);
+  const site = useIngestStore((state) => state.site);
+  // Phase 4 replaces this with the full, saved project list.
+  const current = source
+    ? { Icon: Globe, name: source.name, meta: 'Website address' }
+    : site && { Icon: FolderOpen, name: site.name, meta: countFiles(site.files.length) };
 
   if (collapsed) {
     return (
@@ -64,13 +78,12 @@ export function Sidebar() {
         <h2 id="projects-heading" className={styles.sectionTitle}>
           Projects
         </h2>
-        {source ? (
-          // Phase 4 replaces this with the full, saved project list.
+        {current ? (
           <div className={styles.item} aria-current="true">
-            <Globe className={styles.itemIcon} size={15} aria-hidden="true" />
+            <current.Icon className={styles.itemIcon} size={15} aria-hidden="true" />
             <span className={styles.itemText}>
-              <span className={styles.itemName}>{source.name}</span>
-              <span className={styles.itemMeta}>Website address</span>
+              <span className={styles.itemName}>{current.name}</span>
+              <span className={styles.itemMeta}>{current.meta}</span>
             </span>
           </div>
         ) : (

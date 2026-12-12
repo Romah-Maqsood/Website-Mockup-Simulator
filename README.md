@@ -85,6 +85,24 @@ device pixel ratio, touch-only input and `hover`/`pointer` media queries still r
 your computer. Some websites refuse to be shown inside another page (via
 `X-Frame-Options` or CSP `frame-ancestors`); use "Open in a new tab" for those.
 
+## How uploads are read
+
+Dropped or picked files go through `src/features/ingest/` before anything else happens:
+
+1. **Read.** ZIPs are extracted in a Web Worker so the interface stays responsive. Folders
+   are walked recursively.
+2. **Check.** Paths that try to leave the website's folder are refused, as are damaged or
+   password-protected ZIPs. Junk such as `.git/`, `__MACOSX/` and `.DS_Store` is ignored.
+3. **Tidy.** A folder wrapping the whole site is removed, so `my-site/index.html` becomes
+   `index.html`.
+4. **Find the start page.** `index.html`, then `index.htm`, then the only HTML page.
+   Otherwise you choose.
+
+Limits (in `shared/limits.ts`): 250 MB per upload, 500 MB once extracted, 5,000 files.
+
+For now uploads are kept in memory, so refreshing the page closes them. Saving arrives with
+project storage, and showing them in the device frames with the preview host (see Roadmap).
+
 ## Security note
 
 Uploaded websites are treated as untrusted and isolated from the simulator, but this is a
@@ -97,7 +115,7 @@ preview origin.
 0. ✅ Project setup
 1. ✅ Design system and app shell (light/dark toggle, layout, first-run drop zone)
 2. ✅ Device preview engine (presets, rotation, scaling, URL mode)
-3. Upload and ZIP extraction (validation, path safety)
+3. ✅ Upload and ZIP extraction (validation, path safety)
 4. Project storage and management
 5. Preview host: rendering uploaded multi-file websites
 6. Diagnostics (missing files, JavaScript errors, blocked embeds)

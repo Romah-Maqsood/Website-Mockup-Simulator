@@ -1,11 +1,18 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { strToU8, zipSync } from 'fflate';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { useLayoutStore } from './app/layoutStore';
 import { sanitizeDeviceState, useDeviceStore } from './features/devices/deviceStore';
+import { useIngestStore } from './features/ingest/ingestStore';
 import { usePreviewStore } from './features/preview/previewStore';
 import { useThemeStore } from './features/theme/themeStore';
 import { useToastStore } from './ui/toastStore';
+
+// jsdom has no Web Workers, so extract ZIPs directly.
+vi.mock('./features/ingest/zipWorkerClient', async () => ({
+  readZipInWorker: (await import('./features/ingest/readZip')).readZip,
+}));
 
 function dropFiles(files: File[]) {
   const dataTransfer = { types: ['Files'], files, items: [], dropEffect: 'none' };
@@ -23,6 +30,7 @@ describe('App shell', () => {
     useLayoutStore.setState({ sidebarCollapsed: false, newProjectOpen: false });
     useThemeStore.setState({ preference: 'system', resolved: 'light' });
     useToastStore.setState({ toasts: [] });
+    useIngestStore.getState().clear();
     usePreviewStore.setState({ source: null, reloadToken: 0 });
     useDeviceStore.setState(sanitizeDeviceState(undefined));
   });
@@ -67,10 +75,25 @@ describe('App shell', () => {
     expect(screen.queryByRole('dialog', { name: 'New project' })).not.toBeInTheDocument();
   });
 
-  it('acknowledges a dropped HTML file', () => {
+  it('opens a dropped HTML file', async () => {
     render(<App />);
-    dropFiles([new File(['<h1>Hi</h1>'], 'index.html', { type: 'text/html' })]);
-    expect(screen.getByRole('status')).toHaveTextContent('Received “index”');
+    dropFiles([new File(['<h1>Hi</h1>'], 'landing.html', { type: 'text/html' })]);
+    const site = await screen.findByRole('article', { name: 'landing' });
+    expect(site).toHaveTextContent('1 file');
+    expect(site).toHaveTextContent('Start page');
+    expect(screen.getByRole('radio', { name: 'Desktop' })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close website' }));
+    expect(screen.getByRole('button', { name: 'Choose files' })).toBeInTheDocument();
+  });
+
+  it('refuses a dropped ZIP without a page, keeping the open website', async () => {
+    render(<App />);
+    dropFiles([new File(['<h1>Hi</h1>'], 'landing.html')]);
+    await screen.findByRole('article', { name: 'landing' });
+    dropFiles([new File([zipSync({ 'app.css': strToU8('a{}') })], 'styles.zip')]);
+    expect(await screen.findByRole('alert')).toHaveTextContent('“styles” has no HTML page');
+    expect(screen.getByRole('article', { name: 'landing' })).toBeInTheDocument();
   });
 
   it('explains why an unsupported drop was rejected', () => {
@@ -155,10 +178,15 @@ describe('App shell', () => {
     });
   });
 
-  it('handles files chosen with the file picker', () => {
+  it('opens a ZIP from the file picker and asks for the start page', async () => {
     render(<App />);
-    const input = screen.getAllByTestId('file-input')[0]!;
-    fireEvent.change(input, { target: { files: [new File(['x'], 'site.zip')] } });
-    expect(screen.getByRole('status')).toHaveTextContent('Received “site”');
+    const page = strToU8('<h1>Hi</h1>');
+    const zip = new File([zipSync({ 'site/a.html': page, 'site/b.html': page })], 'site.zip');
+    fireEvent.change(screen.getAllByTestId('file-input')[0]!, { target: { files: [zip] } });
+
+    const choice = await screen.findByRole('combobox', { name: 'Which page should open first?' });
+    expect(choice).toHaveValue('');
+    fireEvent.change(choice, { target: { value: 'b.html' } });
+    expect(screen.getByRole('combobox', { name: 'Start page' })).toHaveValue('b.html');
   });
 });

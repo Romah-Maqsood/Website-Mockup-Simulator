@@ -1,4 +1,5 @@
 import { DropZone } from '../features/ingest/DropZone';
+import { useIngestStore } from '../features/ingest/ingestStore';
 import { usePreviewStore } from '../features/preview/previewStore';
 import { UrlForm } from '../features/url/UrlForm';
 import { Button } from '../ui/Button';
@@ -27,6 +28,7 @@ export function NewProjectDialog() {
       </div>
       <UrlForm
         onSubmit={(url, name) => {
+          useIngestStore.getState().clear();
           openUrl(url, name);
           close();
         }}

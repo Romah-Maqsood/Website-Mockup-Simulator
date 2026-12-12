@@ -79,13 +79,8 @@ export function classifyFiles(input: ArrayLike<File>): DropResult {
 
   const folderName = pickedFolderName(files);
   if (folderName !== null) {
-    if (totalBytes > MAX_UPLOAD_BYTES)
-      return overLimit(`The folder “${folderName}” is`, totalBytes);
-    if (!files.some(isHtml)) {
-      return fail(
-        `The folder “${folderName}” has no HTML page. A website needs at least one .html file.`,
-      );
-    }
+    // Size and HTML checks happen during ingestion, once junk such as .git is
+    // filtered out: a small site can have a very large Git history.
     return accept({ kind: 'folder', name: folderName, files, totalBytes });
   }
 
@@ -144,16 +139,4 @@ export function classifyDataTransfer(source: DropSource): DropResult {
   }
 
   return classifyFiles(source.files);
-}
-
-/** A short human description, e.g. "ZIP archive · 14 MB". */
-export function describeUpload(upload: IncomingUpload): string {
-  const size = upload.totalBytes === null ? null : formatBytes(upload.totalBytes);
-  const parts: Record<UploadKind, string> = {
-    html: 'HTML file',
-    zip: 'ZIP archive',
-    folder: upload.files.length > 0 ? `Folder · ${upload.files.length} files` : 'Folder',
-    files: `${upload.files.length} files`,
-  };
-  return size ? `${parts[upload.kind]} · ${size}` : parts[upload.kind];
 }
