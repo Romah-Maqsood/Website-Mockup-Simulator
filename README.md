@@ -69,6 +69,7 @@ src/            The simulator app (React + TypeScript)
   ui/           Reusable components (Button, Dialog, SegmentedControl, Toast, ...)
   styles/       Design tokens (light + dark), reset and global styles
 preview-host/   The isolated preview origin (bridge page + Service Worker)
+server/         Client links (in progress): database and access rules, for Cloudflare
 scripts/        Developer scripts (dev server launcher)
 tests/          Test setup, end-to-end tests and test fixtures
 ```

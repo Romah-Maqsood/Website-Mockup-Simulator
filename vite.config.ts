@@ -20,6 +20,11 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}', 'shared/**/*.test.ts', 'preview-host/**/*.test.ts'],
+    include: [
+      'src/**/*.test.{ts,tsx}',
+      'shared/**/*.test.ts',
+      'preview-host/**/*.test.ts',
+      'server/**/*.test.ts',
+    ],
   },
 });
