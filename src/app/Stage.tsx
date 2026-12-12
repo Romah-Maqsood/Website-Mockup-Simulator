@@ -1,8 +1,11 @@
 import { DatabaseZap } from 'lucide-react';
 import { IngestProgress } from '../features/ingest/IngestProgress';
 import { PreviewStage } from '../features/preview/PreviewStage';
-import { sourceOf } from '../features/preview/previewStore';
+import { sourceOf, usePreviewStore } from '../features/preview/previewStore';
+import { PreviewSurface } from '../features/preview/PreviewSurface';
+import { UploadSurface } from '../features/preview/UploadSurface';
 import { useActiveProject, useProjectStore } from '../features/projects/projectStore';
+import type { Project } from '../storage/types';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { FirstRun } from './FirstRun';
@@ -15,7 +18,7 @@ export function Stage() {
   return (
     <section className={styles.stage} aria-label="Preview">
       {project ? (
-        <PreviewStage project={project} source={sourceOf(project)} />
+        <ProjectPreview project={project} />
       ) : (
         <div className={styles.scroller}>
           <NoProjects />
@@ -23,6 +26,20 @@ export function Stage() {
       )}
       <IngestProgress />
     </section>
+  );
+}
+
+function ProjectPreview({ project }: { project: Project }) {
+  const reloadToken = usePreviewStore((state) => state.reloadToken);
+  const source = sourceOf(project);
+  return (
+    <PreviewStage address={source.address}>
+      {project.kind === 'upload' ? (
+        <UploadSurface project={project} source={source} reloadToken={reloadToken} />
+      ) : (
+        <PreviewSurface source={source} reloadToken={reloadToken} />
+      )}
+    </PreviewStage>
   );
 }
 

@@ -33,13 +33,15 @@ export interface SharedProject {
 export type VisitReply =
   | { status: 'denied' }
   | { status: 'password-required' }
-  | {
-      status: 'granted';
-      visitId: string;
-      /** Opens "/enter" on the preview origin, once and within a minute. */
-      ticket: string;
-      concepts: Array<{ projectId: string; name: string; entryPath: string }>;
-    };
+  | { status: 'granted'; name: string; concepts: SharedConcept[] };
+
+/**
+ * Opens "/enter" on the preview origin, once and within a minute. Every time a
+ * concept is opened it needs a new one.
+ */
+export interface TicketReply {
+  ticket: string;
+}
 
 /** What the admin fills in to create a link. */
 export interface ShareLinkInput {

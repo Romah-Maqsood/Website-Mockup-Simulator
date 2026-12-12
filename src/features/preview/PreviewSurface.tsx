@@ -23,17 +23,35 @@ export const PREVIEW_SANDBOX =
 interface PreviewSurfaceProps {
   source: PreviewSource;
   reloadToken: number;
+  /** Shared websites only work inside the client page. */
+  canOpenInNewTab?: boolean;
 }
 
 /** The isolated iframe that shows the website, plus its loading states. */
-export function PreviewSurface({ source, reloadToken }: PreviewSurfaceProps) {
+export function PreviewSurface({
+  source,
+  reloadToken,
+  canOpenInNewTab = true,
+}: PreviewSurfaceProps) {
   // A new key remounts the frame: a fresh load with fresh loading state.
-  return <LoadingFrame key={`${source.url}#${reloadToken}`} source={source} />;
+  return (
+    <LoadingFrame
+      key={`${source.url}#${reloadToken}`}
+      source={source}
+      canOpenInNewTab={canOpenInNewTab}
+    />
+  );
 }
 
 type LoadState = 'loading' | 'slow' | 'loaded';
 
-function LoadingFrame({ source }: { source: PreviewSource }) {
+function LoadingFrame({
+  source,
+  canOpenInNewTab,
+}: {
+  source: PreviewSource;
+  canOpenInNewTab: boolean;
+}) {
   const [state, setState] = useState<LoadState>('loading');
   const isDraggingFiles = useIsDraggingFiles();
 
@@ -75,9 +93,11 @@ function LoadingFrame({ source }: { source: PreviewSource }) {
                 <Button size="sm" onClick={() => setState('loaded')}>
                   Keep waiting
                 </Button>
-                <Button size="sm" icon={<ExternalLink />} onClick={() => openInNewTab(source)}>
-                  Open in new tab
-                </Button>
+                {canOpenInNewTab && (
+                  <Button size="sm" icon={<ExternalLink />} onClick={() => openInNewTab(source)}>
+                    Open in new tab
+                  </Button>
+                )}
               </div>
             </>
           )}

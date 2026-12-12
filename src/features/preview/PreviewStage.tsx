@@ -1,19 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useCurrentViewport, useDeviceStore } from '../devices/deviceStore';
 import { orientationOf } from '../devices/viewport';
 import { DeviceFrame } from './DeviceFrame';
 import { frameOuterSize, frameSpecFor } from './frameSpec';
-import { PreviewSurface } from './PreviewSurface';
-import { usePreviewStore, type PreviewSource } from './previewStore';
-import { UploadSurface } from './UploadSurface';
+import { usePreviewStore } from './previewStore';
 import { computeScale } from './scale';
-import type { Project } from '../../storage/types';
 import { useElementSize } from './useElementSize';
 import styles from './PreviewStage.module.css';
 
 interface PreviewStageProps {
-  project: Project;
-  source: PreviewSource;
+  /** Shown in the desktop browser's address bar. */
+  address: string;
+  /** The website, or whatever is shown in its place. */
+  children: ReactNode;
 }
 
 function prefersReducedMotion(): boolean {
@@ -27,12 +26,11 @@ function prefersReducedMotion(): boolean {
  * Renders the website at its exact viewport size inside a device frame, then
  * scales the whole mockup visually (CSS transform) to fit the available space.
  */
-export function PreviewStage({ project, source }: PreviewStageProps) {
+export function PreviewStage({ address, children }: PreviewStageProps) {
   const [measureRef, available] = useElementSize<HTMLDivElement>();
   const category = useDeviceStore((state) => state.category);
   const zoom = useDeviceStore((state) => state.zoom);
   const viewport = useCurrentViewport();
-  const reloadToken = usePreviewStore((state) => state.reloadToken);
   const setDisplayScale = usePreviewStore((state) => state.setDisplayScale);
 
   const orientation = orientationOf(viewport);
@@ -85,13 +83,9 @@ export function PreviewStage({ project, source }: PreviewStageProps) {
             spec={spec}
             viewport={viewport}
             orientation={orientation}
-            addressLabel={source.address}
+            addressLabel={address}
           >
-            {project.kind === 'upload' ? (
-              <UploadSurface project={project} source={source} reloadToken={reloadToken} />
-            ) : (
-              <PreviewSurface source={source} reloadToken={reloadToken} />
-            )}
+            {children}
           </DeviceFrame>
         </div>
       </div>

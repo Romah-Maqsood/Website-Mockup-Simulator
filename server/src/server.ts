@@ -2,7 +2,7 @@ import { adminApi } from './adminApi.ts';
 import type { ServerEnv } from './env.ts';
 import { HttpError, json } from './http.ts';
 import { serveShared } from './serveShared.ts';
-import { visit } from './visitorApi.ts';
+import { visitorApi } from './visitorApi.ts';
 
 // The server behind client links. It only uses web standards and what's in
 // ServerEnv, so the same code runs on Cloudflare and on this computer.
@@ -19,7 +19,9 @@ async function answerApi(
   if (origin === null ? request.method !== 'GET' : origin !== env.appOrigin) {
     throw new HttpError(403, 'This request didn’t come from the app.');
   }
-  if (url.pathname === '/api/visit' && request.method === 'POST') return visit(request, env, now);
+  if (/^\/api\/visit(\/|$)/.test(url.pathname)) {
+    return visitorApi(request, url.pathname, env, now);
+  }
   if (url.pathname.startsWith('/api/admin/')) return adminApi(request, url, env, now);
   throw new HttpError(404, 'That doesn’t exist.');
 }

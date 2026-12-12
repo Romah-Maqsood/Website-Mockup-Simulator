@@ -1,18 +1,12 @@
-import { Monitor, RotateCwSquare, Smartphone, Tablet, Undo2 } from 'lucide-react';
+import { RotateCwSquare, Undo2 } from 'lucide-react';
 import { IconButton } from '../../ui/IconButton';
-import { SegmentedControl, type SegmentOption } from '../../ui/SegmentedControl';
 import { Select, type SelectOption } from '../../ui/Select';
+import { DeviceTypeControl } from './DeviceTypeControl';
 import { DimensionInput } from './DimensionInput';
 import { ZOOM_LEVELS, useCurrentViewport, useDeviceStore, type ZoomLevel } from './deviceStore';
-import { CATEGORY_LABELS, presetLabel, presetsFor, type DeviceCategory } from './presets';
+import { presetLabel, presetsFor } from './presets';
 import { isRotatable, isViewportAtDefault, orientationOf } from './viewport';
 import styles from './DeviceControls.module.css';
-
-const CATEGORY_OPTIONS: ReadonlyArray<SegmentOption<DeviceCategory>> = [
-  { value: 'desktop', label: CATEGORY_LABELS.desktop, icon: <Monitor /> },
-  { value: 'tablet', label: CATEGORY_LABELS.tablet, icon: <Tablet /> },
-  { value: 'mobile', label: CATEGORY_LABELS.mobile, icon: <Smartphone /> },
-];
 
 const CUSTOM = 'custom';
 
@@ -33,7 +27,7 @@ interface DeviceControlsProps {
 export function DeviceControls({ disabled }: DeviceControlsProps) {
   const category = useDeviceStore((state) => state.category);
   const zoom = useDeviceStore((state) => state.zoom);
-  const { setCategory, selectPreset, resize, rotate, reset, setZoom } = useDeviceStore.getState();
+  const { selectPreset, resize, rotate, reset, setZoom } = useDeviceStore.getState();
   const viewport = useCurrentViewport();
 
   const presetOptions: SelectOption[] = presetsFor(category).map((preset) => ({
@@ -47,14 +41,7 @@ export function DeviceControls({ disabled }: DeviceControlsProps) {
 
   return (
     <div className={styles.controls} role="group" aria-label="Device controls">
-      <SegmentedControl
-        ariaLabel="Device type"
-        options={CATEGORY_OPTIONS}
-        value={category}
-        onChange={setCategory}
-        disabled={disabled}
-        compactWhenNarrow
-      />
+      <DeviceTypeControl disabled={disabled} />
       <span className={styles.divider} aria-hidden="true" />
       <Select
         aria-label="Device preset"

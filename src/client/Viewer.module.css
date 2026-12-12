@@ -1,0 +1,63 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-bg);
+}
+
+/* A size container, so the device buttons can drop their labels when it's narrow. */
+.header {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--toolbar-height);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  container-type: inline-size;
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.concepts {
+  display: flex;
+  flex: none;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+
+/* Centres while it fits, and scrolls from the start when it doesn't. */
+.concepts > * {
+  flex: none;
+  margin: 0 auto;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--color-stage);
+  background-image: radial-gradient(var(--color-stage-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}

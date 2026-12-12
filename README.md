@@ -69,13 +69,14 @@ its scripts cannot read the simulator's data or control its interface.
 shared/         Code used by both origins (limits, message protocol)
 src/            The simulator app (React + TypeScript)
   admin/        Admin panel for client links, at /admin
+  client/       The page clients see, at /preview
   app/          Layout shell: sidebar, toolbar, stage, status bar, dialogs
   features/     Feature modules (theme, ingest/drag-and-drop, later devices and preview)
   storage/      Saved projects (IndexedDB)
   ui/           Reusable components (Button, Dialog, SegmentedControl, Toast, ...)
   styles/       Design tokens (light + dark), reset and global styles
 preview-host/   The isolated preview origin (bridge page + Service Worker)
-server/         Client links (in progress): the server that decides who sees shared designs
+server/         Client links: the server that decides who sees shared designs
   src/          The server itself; runs on Cloudflare and on your computer
   local/        Stand-ins for Cloudflare's database and file storage, for `npm run dev`
   migrations/   Database tables
@@ -148,8 +149,7 @@ deletes them. Keep the original files; an export/import backup is planned for Ph
 
 ## How client links work
 
-In progress: the server and the admin panel work. The page that clients see comes next; until
-then, a link only opens the simulator.
+Everything works on your computer. Clients can only open links once the project is deployed.
 
 Open `/admin` (http://localhost:5173/admin), log in with your passphrase, choose the concepts
 and create a link. The panel also shows each link's status, views and activity, and which
@@ -161,13 +161,17 @@ checks every request before sending anything:
 
 1. The client's browser sends the link's token (and password) to `/api/visit`. If they are
    right, that counts as one view and starts a visit of up to 8 hours, which survives reloads.
-2. The visit gets a ticket that works once, for a minute. The preview origin swaps it for a
+2. Each time a concept is opened, the visit gets a ticket that works once, for a minute. The preview origin swaps it for a
    private cookie and opens the website at `/s/<visit>/<project>/`.
 3. Every file needs that cookie, and the link is checked again each time. A copied address
    doesn't work elsewhere, and revoking a link works at once, also for pages that are open.
 
 The admin API only accepts requests from the app's own origin, so an uploaded website can't use
 your login. On your computer everything is kept in `.local-server/` (ignored by Git).
+
+The client page (`/preview?token=...`) asks for the password if there is one, then shows the
+allowed concepts in the device frames. It checks every 30 seconds whether the link still works,
+and closes the designs when it doesn't. Only opening the page can count as a view.
 
 Limits: 100 MB per shared file (Cloudflare's limit for one request). Websites that change their
 address with `pushState` and then load root-relative files may miss those files. And no system

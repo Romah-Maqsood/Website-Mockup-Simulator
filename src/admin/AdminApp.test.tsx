@@ -6,6 +6,7 @@ import { useProjectStore } from '../features/projects/projectStore';
 import { projectRepository } from '../storage/projectRepository';
 import type { UploadProject } from '../storage/types';
 import { useToastStore } from '../ui/toastStore';
+import './AdminApp'; // Loaded up front, so tests don't wait for it.
 import { useAdminStore } from './adminStore';
 
 // A stand-in for the server, which has its own tests.

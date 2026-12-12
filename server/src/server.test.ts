@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import type { ShareLink, VisitReply } from '../../shared/shareLinks.ts';
+import type { ShareLink, TicketReply, VisitReply } from '../../shared/shareLinks.ts';
 import { openLocalDatabase } from '../local/localDatabase.ts';
 import { openLocalFiles } from '../local/localFiles.ts';
 import { LOGIN_WINDOW_MS, MAX_LOGIN_ATTEMPTS, SESSION_MS } from './adminAuth.ts';
@@ -115,14 +115,29 @@ async function visit(token: string, options: { password?: string; cookie?: strin
   return { response, reply: (await response.clone().json()) as VisitReply };
 }
 
+async function getTicket(token: string, cookie: string) {
+  const response = await api('visit/ticket', { body: { token }, cookie });
+  expect(response.status).toBe(200);
+  return ((await response.json()) as TicketReply).ticket;
+}
+
 /** Opens a link the way the client page does, up to the first page of the website. */
 async function openSite(token: string, projectId = 'a') {
-  const { reply } = await visit(token);
+  const { response: opened, reply } = await visit(token);
   if (reply.status !== 'granted') throw new Error(reply.status);
-  const response = await send(`${PREVIEW}/enter?ticket=${reply.ticket}&project=${projectId}`);
+  const visitCookie = cookieOf(opened);
+  const ticket = await getTicket(token, visitCookie);
+  const response = await send(`${PREVIEW}/enter?ticket=${ticket}&project=${projectId}`);
   expect(response.status).toBe(302);
   const address = response.headers.get('location')!;
-  return { address, folder: new URL('.', address).href, cookie: cookieOf(response), reply };
+  return {
+    address,
+    folder: new URL('.', address).href,
+    cookie: cookieOf(response),
+    reply,
+    ticket,
+    visitCookie,
+  };
 }
 
 describe('admin login', () => {
@@ -285,16 +300,15 @@ describe('opening a client link', () => {
     const admin = await logIn();
     await share(admin, 'a');
     const { token } = await createLink(admin);
-    const { address, reply } = await openSite(token);
+    const { address, ticket, visitCookie } = await openSite(token);
     expect((await send(address)).status).toBe(403);
     expect((await send(address, { cookie: 'files=made-up' })).status).toBe(403);
 
-    const ticket = (reply as { ticket: string }).ticket;
     expect((await send(`${PREVIEW}/enter?ticket=${ticket}&project=a`)).status).toBe(403);
 
-    const other = (await visit(token)).reply as { ticket: string };
+    const other = await getTicket(token, visitCookie);
     now += TICKET_MS;
-    expect((await send(`${PREVIEW}/enter?ticket=${other.ticket}&project=a`)).status).toBe(403);
+    expect((await send(`${PREVIEW}/enter?ticket=${other}&project=a`)).status).toBe(403);
   });
 
   it('shows only the allowed concepts', async () => {
@@ -303,7 +317,8 @@ describe('opening a client link', () => {
     await share(admin, 'b');
     const { address, cookie, reply } = await openSite((await createLink(admin)).token);
     expect(reply).toMatchObject({
-      concepts: [{ projectId: 'a', name: 'Concept A', entryPath: 'index.html' }],
+      name: 'Shop',
+      concepts: [{ projectId: 'a', name: 'Concept A' }],
     });
     expect((await send(address.replace('/a/', '/b/'), { cookie })).status).toBe(403);
   });
@@ -355,6 +370,26 @@ describe('opening a client link', () => {
 
     await api(`admin/links/${token}/revoke`, { method: 'POST', cookie: admin });
     expect((await visit(token, { cookie })).reply).toEqual({ status: 'denied' });
+  });
+
+  it('never counts a view for a page that’s only left open', async () => {
+    const admin = await logIn();
+    await share(admin, 'a');
+    const { token } = await createLink(admin);
+    const ask = async (path: string, cookie?: string) =>
+      (await api(`visit/${path}`, { body: { token }, cookie })).status;
+    expect(await ask('check')).toBe(403);
+    expect(await ask('ticket')).toBe(403);
+
+    const { visitCookie } = await openSite(token);
+    expect(await ask('check', visitCookie)).toBe(204);
+    now += VISIT_MS;
+    expect(await ask('check', visitCookie)).toBe(403);
+    expect(await ask('ticket', visitCookie)).toBe(403);
+    const [link] = (await (await api('admin/links', { cookie: await logIn() })).json()) as [
+      ShareLink,
+    ];
+    expect(link.currentViews).toBe(1);
   });
 
   it('gives the same answer whatever the reason for refusing', async () => {

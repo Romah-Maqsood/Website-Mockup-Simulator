@@ -112,7 +112,11 @@ export function LinkForm({ onCreated }: { onCreated: (ready: ReadyLink) => void 
     <Panel title="New link">
       <form className={styles.form} onSubmit={(event) => void handleSubmit(event)} noValidate>
         <fieldset className={styles.fields} disabled={busy}>
-          <Field label="Project name" htmlFor={`${id}name`}>
+          <Field
+            label="Project name"
+            htmlFor={`${id}name`}
+            hint="Your client sees this, and the names of the concepts."
+          >
             <Input
               id={`${id}name`}
               placeholder="Shop redesign"
