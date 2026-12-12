@@ -8,6 +8,7 @@ import { UserError } from './errors';
 import { prepareSite } from './features/preview/previewBridge';
 import { useProjectStore } from './features/projects/projectStore';
 import { useThemeStore } from './features/theme/themeStore';
+import { openLinkForm } from './linkFormPage';
 import { projectRepository } from './storage/projectRepository';
 import { useToastStore } from './ui/toastStore';
 
@@ -21,6 +22,8 @@ vi.mock('./features/preview/previewBridge', () => ({
   prepareSite: vi.fn(async () => {}),
   pruneSites: vi.fn(async () => {}),
 }));
+
+vi.mock('./linkFormPage', () => ({ openLinkForm: vi.fn() }));
 
 function dropFiles(files: File[]) {
   const dataTransfer = { types: ['Files'], files, items: [], dropEffect: 'none' };
@@ -141,6 +144,44 @@ describe('App shell', () => {
     await renderApp();
     dropFiles([new File(['x'], 'notes.pdf')]);
     expect(screen.getByRole('alert')).toHaveTextContent('“notes.pdf” can’t be previewed');
+  });
+
+  describe('going on to create a client link', () => {
+    const openDialog = (createLink: boolean) => {
+      fireEvent.click(screen.getByRole('button', { name: 'New project' }));
+      const option = screen.getByRole('checkbox', { name: /^Also generate client link/ });
+      expect(option).not.toBeChecked();
+      if (createLink) fireEvent.click(option);
+    };
+    beforeEach(() => void vi.mocked(openLinkForm).mockClear());
+
+    it('opens the link form for the new project, only when asked to', async () => {
+      await renderApp();
+      openDialog(true);
+      await addPage('shared');
+      const [project] = await projectRepository.list();
+      await waitFor(() => expect(openLinkForm).toHaveBeenCalledWith(project!.id));
+
+      openDialog(false);
+      await addPage('private');
+      expect(openLinkForm).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays here first when the start page isn’t clear', async () => {
+      await renderApp();
+      openDialog(true);
+      const zip = zipSync({ 'a.html': strToU8('A'), 'b.html': strToU8('B') });
+      dropFiles([new File([zip as Uint8Array<ArrayBuffer>], 'two.zip')]);
+      expect(await screen.findByText(/then choose “Create client link”/)).toBeInTheDocument();
+      expect(openLinkForm).not.toHaveBeenCalled();
+    });
+
+    it('is also in the menu of uploaded projects', async () => {
+      await renderApp();
+      await addPage('later');
+      chooseAction('later', 'Create client link');
+      expect(openLinkForm).toHaveBeenCalledOnce();
+    });
   });
 
   describe('website address preview', () => {

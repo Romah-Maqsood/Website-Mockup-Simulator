@@ -5,6 +5,9 @@ export function uniqueName(wanted: string, taken: readonly string[]): string {
   const base = wanted.trim().slice(0, MAX_NAME_LENGTH) || 'Untitled';
   const used = new Set(taken.map((name) => name.toLowerCase()));
   let name = base;
-  for (let number = 2; used.has(name.toLowerCase()); number += 1) name = `${base} ${number}`;
+  for (let number = 2; used.has(name.toLowerCase()); number += 1) {
+    const suffix = ` ${number}`;
+    name = base.slice(0, MAX_NAME_LENGTH - suffix.length) + suffix;
+  }
   return name;
 }

@@ -9,10 +9,14 @@ import { useUploadHandler } from './useUploadHandler';
 import styles from './NewProjectDialog.module.css';
 
 export function NewProjectDialog() {
-  const open = useLayoutStore((state) => state.dialog?.type === 'new');
+  const dialog = useLayoutStore((state) => state.dialog);
+  const openDialog = useLayoutStore((state) => state.openDialog);
   const close = useLayoutStore((state) => state.closeDialog);
   const addUrl = useProjectStore((state) => state.addUrl);
   const handleUpload = useUploadHandler();
+
+  const open = dialog?.type === 'new';
+  const createLink = open && dialog.createLink === true;
 
   return (
     <Dialog
@@ -23,6 +27,19 @@ export function NewProjectDialog() {
       footer={<Button onClick={close}>Cancel</Button>}
     >
       <DropZone onFiles={handleUpload} compact />
+      <label className={styles.option}>
+        <input
+          type="checkbox"
+          checked={createLink}
+          onChange={(event) => openDialog({ type: 'new', createLink: event.target.checked })}
+        />
+        <span>
+          Also generate client link
+          <span className={styles.hint}>
+            Opens the link form once the files are saved. Only for uploaded websites.
+          </span>
+        </span>
+      </label>
       <div className={styles.separator}>
         <span>or preview a website address</span>
       </div>

@@ -186,6 +186,23 @@ describe('creating a link', () => {
     expect(screen.getByText('0 of 3 views')).toBeInTheDocument();
   });
 
+  it('fills in the project it was opened for', async () => {
+    await addProject('Concept A');
+    const { id } = await addProject('Concept B');
+    window.history.replaceState(null, '', `/admin?project=${id}`);
+    await openPanel();
+    expect(await screen.findByRole('checkbox', { name: /Concept B/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Concept A/ })).not.toBeChecked();
+    expect(screen.getByLabelText('Project name')).toHaveValue('Concept B');
+    fill('Project name', '');
+    expect(screen.getByLabelText('Project name')).toHaveValue('');
+    fill('Project name', 'Spring campaign');
+    click('Create link');
+    await screen.findByRole('dialog', { name: 'Your link is ready' });
+    expect(server.links[0]).toMatchObject({ name: 'Spring campaign' });
+    expect(window.location.search).toBe('');
+  });
+
   it('reports mistakes before uploading anything', async () => {
     await addProject('Concept A');
     await openPanel();

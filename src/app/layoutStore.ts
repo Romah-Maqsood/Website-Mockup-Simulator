@@ -3,7 +3,11 @@ import { persist } from 'zustand/middleware';
 
 /** The open dialog, if any. Only one can be open at a time. */
 export type OpenDialog =
-  { type: 'new' } | { type: 'details' | 'replace' | 'rename' | 'delete'; projectId: string };
+  | {
+      type: 'new';
+      /** Go on to create a client link once the upload is saved. */ createLink?: boolean;
+    }
+  | { type: 'details' | 'replace' | 'rename' | 'delete'; projectId: string };
 
 interface LayoutState {
   sidebarCollapsed: boolean;

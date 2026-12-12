@@ -3,10 +3,12 @@ import {
   FileText,
   FolderOpen,
   Globe,
+  Link,
   Pencil,
   Replace,
   Trash2,
 } from 'lucide-react';
+import { openLinkForm } from '../../linkFormPage';
 import type { Project } from '../../storage/types';
 import { Menu, type MenuItem } from '../../ui/Menu';
 import { describeProject } from './describeProject';
@@ -41,13 +43,18 @@ export function ProjectList({ onAction }: ProjectListProps) {
       icon: <Replace />,
       onSelect: () => onAction('replace', project),
     };
+    const link: MenuItem = {
+      label: 'Create client link',
+      icon: <Link />,
+      onSelect: () => openLinkForm(project.id),
+    };
     const remove: MenuItem = {
       label: 'Delete',
       icon: <Trash2 />,
       danger: true,
       onSelect: () => onAction('delete', project),
     };
-    return project.kind === 'upload' ? [rename, details, replace, remove] : [rename, remove];
+    return project.kind === 'upload' ? [rename, details, replace, link, remove] : [rename, remove];
   }
 
   return (

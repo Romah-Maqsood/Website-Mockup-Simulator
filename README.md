@@ -151,7 +151,8 @@ deletes them. Keep the original files; an export/import backup is planned for Ph
 
 Everything works on your computer. Clients can only open links once the project is deployed.
 
-Open `/admin` (http://localhost:5173/admin), log in with your passphrase, choose the concepts
+Tick "Also generate client link" when you add a project, or choose "Create client link" in a
+project's menu. You can also open `/admin` (http://localhost:5173/admin) yourself. Log in with your passphrase, choose the concepts
 and create a link. The panel also shows each link's status, views and activity, and which
 copies are on the server. After changing a shared project, use "Update" there to send the new
 version. The panel lists the projects of the browser you open it in.

@@ -11,5 +11,7 @@ describe('uniqueName', () => {
   it('handles empty and very long names', () => {
     expect(uniqueName('  ', [])).toBe('Untitled');
     expect(uniqueName('x'.repeat(500), [])).toHaveLength(MAX_NAME_LENGTH);
+    const longest = 'x'.repeat(MAX_NAME_LENGTH);
+    expect(uniqueName(longest, [longest])).toBe(`${longest.slice(0, -2)} 2`);
   });
 });

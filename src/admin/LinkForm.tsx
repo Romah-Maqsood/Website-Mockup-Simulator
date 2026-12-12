@@ -4,6 +4,7 @@ import { formatBytes } from '../../shared/limits';
 import { expiryAfter, SHARE_LIMITS } from '../../shared/shareLinks';
 import { messageFor } from '../errors';
 import { useProjectStore } from '../features/projects/projectStore';
+import { chosenProjectId, forgetChosenProject } from '../linkFormPage';
 import type { UploadProject } from '../storage/types';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
@@ -25,7 +26,8 @@ const EXPIRY_OPTIONS = [
 ] as const;
 
 const EMPTY = {
-  name: '',
+  /** Null until typed in, when the form was opened for one project: then it's that one's name. */
+  name: '' as string | null,
   password: '',
   expiryKind: 'days' as ExpiryKind,
   amount: '7',
@@ -67,7 +69,10 @@ export function LinkForm({ onCreated }: { onCreated: (ready: ReadyLink) => void 
   const projectsStatus = useProjectStore((state) => state.status);
   const createLink = useAdminStore((state) => state.createLink);
   const upload = useAdminStore((state) => state.upload);
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState(() => {
+    const projectId = chosenProjectId();
+    return projectId === null ? EMPTY : { ...EMPTY, name: null, chosen: [projectId] };
+  });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const id = useId();
@@ -77,6 +82,7 @@ export function LinkForm({ onCreated }: { onCreated: (ready: ReadyLink) => void 
     (project): project is UploadProject => project.kind === 'upload',
   );
   const chosen = concepts.filter((project) => form.chosen.includes(project.id));
+  const name = form.name ?? chosen[0]?.name ?? '';
   const expiresAt = expiryOf(form, now);
   const hasDate = Math.abs(expiresAt) <= 8.64e15; // The last date JavaScript knows; false for NaN.
 
@@ -92,13 +98,14 @@ export function LinkForm({ onCreated }: { onCreated: (ready: ReadyLink) => void 
     const password = form.password === '' ? null : form.password;
     try {
       const link = await createLink({
-        name: form.name,
+        name,
         password,
         maxViews: form.maxViews.trim() === '' ? null : toNumber(form.maxViews),
         projects: chosen,
         expiresAt: (time) => expiryOf(form, time),
       });
       setForm(EMPTY);
+      forgetChosenProject();
       onCreated({ link, password });
     } catch (problem) {
       const wasCancelled = problem instanceof DOMException && problem.name === 'AbortError';
@@ -121,7 +128,7 @@ export function LinkForm({ onCreated }: { onCreated: (ready: ReadyLink) => void 
               id={`${id}name`}
               placeholder="Shop redesign"
               maxLength={SHARE_LIMITS.nameLength}
-              value={form.name}
+              value={name}
               onChange={(event) => change({ name: event.target.value })}
             />
           </Field>

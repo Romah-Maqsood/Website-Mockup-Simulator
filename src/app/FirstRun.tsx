@@ -34,7 +34,7 @@ export function FirstRun() {
       </Button>
       <p className={styles.note}>
         <Lock size={13} aria-hidden="true" />
-        Files stay on this computer. Nothing is uploaded to a server.
+        Files stay on this computer, unless you share them with a client link.
       </p>
     </div>
   );
