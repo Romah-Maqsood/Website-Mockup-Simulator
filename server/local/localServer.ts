@@ -23,11 +23,16 @@ function toRequest(message: IncomingMessage, origin: string): Request {
   // On Cloudflare this header can be trusted, so never take it from the visitor.
   headers.set('cf-connecting-ip', message.socket.remoteAddress ?? 'unknown');
   const method = message.method ?? 'GET';
+  const hungUp = new AbortController();
+  message.once('close', () => {
+    if (!message.complete) hungUp.abort();
+  });
   const hasBody = method !== 'GET' && method !== 'HEAD';
   return new Request(new URL(message.url ?? '/', origin), {
     method,
     headers,
     redirect: 'manual',
+    signal: hungUp.signal,
     ...(hasBody && { body: Readable.toWeb(message) as ReadableStream, duplex: 'half' }),
   });
 }

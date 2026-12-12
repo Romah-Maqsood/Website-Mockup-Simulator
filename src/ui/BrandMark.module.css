@@ -1,0 +1,15 @@
+.brandMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.brandMark svg {
+  width: 17px;
+  height: 17px;
+}

@@ -68,6 +68,7 @@ its scripts cannot read the simulator's data or control its interface.
 ```
 shared/         Code used by both origins (limits, message protocol)
 src/            The simulator app (React + TypeScript)
+  admin/        Admin panel for client links, at /admin
   app/          Layout shell: sidebar, toolbar, stage, status bar, dialogs
   features/     Feature modules (theme, ingest/drag-and-drop, later devices and preview)
   storage/      Saved projects (IndexedDB)
@@ -147,7 +148,13 @@ deletes them. Keep the original files; an export/import backup is planned for Ph
 
 ## How client links work
 
-In progress: the server works, the admin panel and the client page come next.
+In progress: the server and the admin panel work. The page that clients see comes next; until
+then, a link only opens the simulator.
+
+Open `/admin` (http://localhost:5173/admin), log in with your passphrase, choose the concepts
+and create a link. The panel also shows each link's status, views and activity, and which
+copies are on the server. After changing a shared project, use "Update" there to send the new
+version. The panel lists the projects of the browser you open it in.
 
 Your projects stay in your browser. Only the ones you share are copied to the server, which
 checks every request before sending anything:

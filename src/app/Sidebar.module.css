@@ -33,24 +33,8 @@
   min-width: 0;
 }
 
-.brandMark {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-md);
-  background: var(--color-text);
-  color: var(--color-bg);
-}
-
-.rail .brandMark {
+.rail > :first-child {
   margin-bottom: var(--space-2);
-}
-
-.brandMark svg {
-  width: 17px;
-  height: 17px;
 }
 
 .brandText {

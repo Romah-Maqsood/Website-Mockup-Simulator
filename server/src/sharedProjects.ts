@@ -1,5 +1,5 @@
 import type { R2Object, ReadableStream as WorkerStream } from '@cloudflare/workers-types';
-import { MAX_EXTRACTED_BYTES, MAX_FILE_COUNT } from '../../shared/limits.ts';
+import { MAX_EXTRACTED_BYTES, MAX_FILE_COUNT, MAX_SHARED_FILE_BYTES } from '../../shared/limits.ts';
 import { mimeFor } from '../../shared/mime.ts';
 import { normalizePath } from '../../shared/normalizePath.ts';
 import type { SharedProject } from '../../shared/shareLinks.ts';
@@ -9,8 +9,6 @@ import { HttpError } from './http.ts';
 // The files of shared projects. An upload gets its own folder and only becomes
 // visible once it's complete, so clients never see a half-replaced website.
 
-/** The most Cloudflare accepts in one request on its free and Pro plans. */
-export const MAX_SHARED_FILE_BYTES = 100 * 1000 * 1000;
 /** File storage allows 1,024 bytes for the ids and the path together. */
 const MAX_PATH_BYTES = 850;
 const DELETE_BATCH = 1000;

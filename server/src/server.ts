@@ -39,7 +39,8 @@ export async function handleRequest(
     return null;
   } catch (error) {
     if (error instanceof HttpError) return json({ error: error.message }, error.status);
-    console.error(error);
+    // When the browser hung up, such as for a cancelled upload, nothing is wrong.
+    if (!request.signal.aborted) console.error(error);
     return json({ error: 'Something went wrong on the server.' }, 500);
   }
 }

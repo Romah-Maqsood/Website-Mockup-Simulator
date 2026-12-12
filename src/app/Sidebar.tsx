@@ -1,20 +1,13 @@
-import { MonitorSmartphone, PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react';
 import { ProjectList } from '../features/projects/ProjectList';
 import { useProjectStore } from '../features/projects/projectStore';
 import { StorageMeter } from '../features/projects/StorageMeter';
 import { ThemeToggle } from '../features/theme/ThemeToggle';
+import { BrandMark } from '../ui/BrandMark';
 import { Button } from '../ui/Button';
 import { IconButton } from '../ui/IconButton';
 import { useLayoutStore } from './layoutStore';
 import styles from './Sidebar.module.css';
-
-function BrandMark() {
-  return (
-    <span className={styles.brandMark} aria-hidden="true">
-      <MonitorSmartphone />
-    </span>
-  );
-}
 
 export function Sidebar() {
   const collapsed = useLayoutStore((state) => state.sidebarCollapsed);

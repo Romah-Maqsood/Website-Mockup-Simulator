@@ -18,6 +18,9 @@ export const MAX_COMPRESSION_RATIO = 100;
 /** Maximum length of a file path inside a project. */
 export const MAX_PATH_LENGTH = 512;
 
+/** Maximum size of one file in a client link: the most Cloudflare accepts in one request. */
+export const MAX_SHARED_FILE_BYTES = 100 * 1000 * 1000;
+
 /** Allowed range for custom viewport dimensions, in CSS pixels. */
 export const VIEWPORT_LIMITS = {
   minWidth: 200,
