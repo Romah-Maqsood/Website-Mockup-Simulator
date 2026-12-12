@@ -1,11 +1,19 @@
-import { EllipsisVertical, FolderOpen, Globe, Pencil, Replace, Trash2 } from 'lucide-react';
+import {
+  EllipsisVertical,
+  FileText,
+  FolderOpen,
+  Globe,
+  Pencil,
+  Replace,
+  Trash2,
+} from 'lucide-react';
 import type { Project } from '../../storage/types';
 import { Menu, type MenuItem } from '../../ui/Menu';
 import { describeProject } from './describeProject';
 import { useActiveProject, useProjectStore } from './projectStore';
 import styles from './ProjectList.module.css';
 
-export type ProjectAction = 'rename' | 'replace' | 'delete';
+export type ProjectAction = 'details' | 'rename' | 'replace' | 'delete';
 
 interface ProjectListProps {
   /** Called when an action that needs a dialog is chosen from a project's menu. */
@@ -23,6 +31,11 @@ export function ProjectList({ onAction }: ProjectListProps) {
       icon: <Pencil />,
       onSelect: () => onAction('rename', project),
     };
+    const details: MenuItem = {
+      label: 'Start page and files',
+      icon: <FileText />,
+      onSelect: () => onAction('details', project),
+    };
     const replace: MenuItem = {
       label: 'Replace files',
       icon: <Replace />,
@@ -34,7 +47,7 @@ export function ProjectList({ onAction }: ProjectListProps) {
       danger: true,
       onSelect: () => onAction('delete', project),
     };
-    return project.kind === 'upload' ? [rename, replace, remove] : [rename, remove];
+    return project.kind === 'upload' ? [rename, details, replace, remove] : [rename, remove];
   }
 
   return (

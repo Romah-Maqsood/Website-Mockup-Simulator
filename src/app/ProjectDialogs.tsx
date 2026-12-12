@@ -1,4 +1,5 @@
 import { DeleteProjectDialog } from '../features/projects/DeleteProjectDialog';
+import { ProjectDetailsDialog } from '../features/projects/ProjectDetailsDialog';
 import { useProjectStore } from '../features/projects/projectStore';
 import { RenameProjectDialog } from '../features/projects/RenameProjectDialog';
 import { useLayoutStore, type OpenDialog } from './layoutStore';
@@ -19,6 +20,7 @@ export function ProjectDialogs() {
   return (
     <>
       <NewProjectDialog />
+      <ProjectDetailsDialog project={projectFor('details')} onClose={close} />
       <ReplaceFilesDialog project={projectFor('replace')} onClose={close} />
       <RenameProjectDialog project={projectFor('rename')} onClose={close} />
       <DeleteProjectDialog project={projectFor('delete')} onClose={close} />

@@ -1,13 +1,16 @@
 import { useId } from 'react';
-import { CircleCheck, TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from 'lucide-react';
 import { formatBytes } from '../../../shared/limits';
+import { Button } from '../../ui/Button';
+import { Dialog } from '../../ui/Dialog';
 import { Select } from '../../ui/Select';
-import type { UploadProject } from '../../storage/types';
+import type { Project, UploadProject } from '../../storage/types';
+import { startPageOf } from '../preview/previewStore';
 import { describeProject } from './describeProject';
 import { useProjectStore } from './projectStore';
 import { runProjectAction } from './runProjectAction';
 import { useProjectFiles } from './useProjectFiles';
-import styles from './SiteSummary.module.css';
+import styles from './ProjectDetailsDialog.module.css';
 
 const MAX_LISTED_FILES = 200;
 const MAX_LISTED_PATHS = 3;
@@ -18,53 +21,59 @@ function shortList(paths: string[]): string {
   return hidden > 0 ? `${shown} and ${hidden.toLocaleString('en')} more` : shown;
 }
 
-/** An uploaded project: its files, start page and anything worth knowing. */
-export function SiteSummary({ project }: { project: UploadProject }) {
+interface ProjectDetailsDialogProps {
+  /** The project concerned, or null while the dialog is closed. */
+  project: Project | null;
+  onClose: () => void;
+}
+
+/** An uploaded website's start page and files, and anything worth knowing about them. */
+export function ProjectDetailsDialog({ project, onClose }: ProjectDetailsDialogProps) {
+  return (
+    <Dialog
+      open={project !== null}
+      onClose={onClose}
+      title="Start page and files"
+      description={project ? `${project.name} · ${describeProject(project)}` : undefined}
+      footer={
+        <Button variant="primary" onClick={onClose}>
+          Done
+        </Button>
+      }
+    >
+      {project?.kind === 'upload' && <Details project={project} />}
+    </Dialog>
+  );
+}
+
+function Details({ project }: { project: UploadProject }) {
   const files = useProjectFiles(project);
   const setEntry = useProjectStore((state) => state.setEntry);
-  const titleId = useId();
   const entryId = useId();
   const filesId = useId();
-  const { entryPath, pages, warnings } = project;
+  const { pages, warnings } = project;
   const hiddenFiles = project.fileCount - MAX_LISTED_FILES;
 
-  const pageOptions = pages.map((path) => ({ value: path, label: path }));
-  if (entryPath === null) pageOptions.unshift({ value: '', label: 'Choose a page…' });
-
   return (
-    <article className={styles.summary} aria-labelledby={titleId}>
-      <header className={styles.header}>
-        <CircleCheck className={styles.headerIcon} size={20} aria-hidden="true" />
-        <div className={styles.headerText}>
-          <h1 id={titleId} className={styles.title}>
-            {project.name}
-          </h1>
-          <p className={styles.meta}>{describeProject(project)}</p>
-          <p className={styles.note}>
-            Saved in this browser. Showing uploaded websites inside the device frames arrives in an
-            upcoming update.
-          </p>
-        </div>
-      </header>
-
+    <div className={styles.details}>
       <div className={styles.entry}>
         {pages.length > 1 ? (
           <>
             <label htmlFor={entryId} className={styles.label}>
-              {entryPath === null ? 'Which page should open first?' : 'Start page'}
+              Start page
             </label>
             <Select
               id={entryId}
               className={styles.select}
-              options={pageOptions}
-              value={entryPath ?? ''}
+              options={pages.map((path) => ({ value: path, label: path }))}
+              value={startPageOf(project)}
               onChange={(event) => void runProjectAction(setEntry(project.id, event.target.value))}
             />
           </>
         ) : (
           <>
             <span className={styles.label}>Start page</span>
-            <span className={styles.path}>{entryPath}</span>
+            <span className={styles.path}>{startPageOf(project)}</span>
           </>
         )}
       </div>
@@ -84,9 +93,9 @@ export function SiteSummary({ project }: { project: UploadProject }) {
       )}
 
       <div>
-        <h2 id={filesId} className={styles.label}>
+        <h3 id={filesId} className={styles.label}>
           Files
-        </h2>
+        </h3>
         {/* Focusable, so the list can be scrolled with the keyboard. */}
         <div className={styles.files} role="region" aria-labelledby={filesId} tabIndex={0}>
           {files === null && <p className={styles.file}>Loading…</p>}
@@ -110,6 +119,6 @@ export function SiteSummary({ project }: { project: UploadProject }) {
           )}
         </div>
       </div>
-    </article>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { DropOverlay } from '../features/ingest/DropOverlay';
 import { useWindowDrop } from '../features/ingest/useWindowDrop';
+import { usePruneSites } from '../features/preview/usePruneSites';
 import { useProjectStore } from '../features/projects/projectStore';
 import { cx } from '../ui/cx';
 import { ToastRegion } from '../ui/ToastRegion';
@@ -17,6 +18,7 @@ export function AppShell() {
   const sidebarCollapsed = useLayoutStore((state) => state.sidebarCollapsed);
   const handleUpload = useUploadHandler();
   useWindowDrop(handleUpload);
+  usePruneSites();
 
   // Read saved projects at startup, and again on return to this window in case
   // they were changed in another tab.

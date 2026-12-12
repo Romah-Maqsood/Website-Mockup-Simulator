@@ -5,11 +5,14 @@ import { DeviceFrame } from './DeviceFrame';
 import { frameOuterSize, frameSpecFor } from './frameSpec';
 import { PreviewSurface } from './PreviewSurface';
 import { usePreviewStore, type PreviewSource } from './previewStore';
+import { UploadSurface } from './UploadSurface';
 import { computeScale } from './scale';
+import type { Project } from '../../storage/types';
 import { useElementSize } from './useElementSize';
 import styles from './PreviewStage.module.css';
 
 interface PreviewStageProps {
+  project: Project;
   source: PreviewSource;
 }
 
@@ -24,7 +27,7 @@ function prefersReducedMotion(): boolean {
  * Renders the website at its exact viewport size inside a device frame, then
  * scales the whole mockup visually (CSS transform) to fit the available space.
  */
-export function PreviewStage({ source }: PreviewStageProps) {
+export function PreviewStage({ project, source }: PreviewStageProps) {
   const [measureRef, available] = useElementSize<HTMLDivElement>();
   const category = useDeviceStore((state) => state.category);
   const zoom = useDeviceStore((state) => state.zoom);
@@ -82,9 +85,13 @@ export function PreviewStage({ source }: PreviewStageProps) {
             spec={spec}
             viewport={viewport}
             orientation={orientation}
-            addressLabel={source.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+            addressLabel={source.address}
           >
-            <PreviewSurface source={source} reloadToken={reloadToken} />
+            {project.kind === 'upload' ? (
+              <UploadSurface project={project} source={source} reloadToken={reloadToken} />
+            ) : (
+              <PreviewSurface source={source} reloadToken={reloadToken} />
+            )}
           </DeviceFrame>
         </div>
       </div>

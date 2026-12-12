@@ -5,11 +5,7 @@
     <title>Preview host</title>
   </head>
   <body>
-    <!--
-      The preview host runs on its own origin. In Phase 5 this page becomes the
-      bridge that receives project files from the simulator and registers the
-      Service Worker that serves them.
-    -->
+    <!-- Used inside the simulator, in a hidden frame. See src/bridge.ts. -->
     <p>Preview host is running.</p>
     <script type="module" src="./src/bridge.ts"></script>
   </body>

@@ -1,9 +1,8 @@
 import { useCurrentViewport, useDeviceStore } from '../features/devices/deviceStore';
 import { CATEGORY_LABELS } from '../features/devices/presets';
 import { orientationOf } from '../features/devices/viewport';
-import { usePreviewStore } from '../features/preview/previewStore';
+import { startPageOf, usePreviewStore } from '../features/preview/previewStore';
 import { formatScale } from '../features/preview/scale';
-import { describeProject } from '../features/projects/describeProject';
 import { useActiveProject } from '../features/projects/projectStore';
 import { cx } from '../ui/cx';
 import styles from './StatusBar.module.css';
@@ -17,21 +16,6 @@ export function StatusBar() {
   const category = useDeviceStore((state) => state.category);
   const zoom = useDeviceStore((state) => state.zoom);
   const viewport = useCurrentViewport();
-
-  if (project?.kind === 'upload') {
-    return (
-      <footer className={styles.statusBar}>
-        <div className={styles.group}>
-          <span className={cx(styles.dot, styles.dotActive)} aria-hidden="true" />
-          <span className={styles.strong}>{project.name}</span>
-          <span className={styles.muted}>{project.entryPath ?? 'No start page chosen yet'}</span>
-        </div>
-        <div className={styles.group}>
-          <span>{describeProject(project)}</span>
-        </div>
-      </footer>
-    );
-  }
 
   if (!project) {
     return (
@@ -52,7 +36,9 @@ export function StatusBar() {
       <div className={styles.group}>
         <span className={cx(styles.dot, styles.dotActive)} aria-hidden="true" />
         <span className={styles.strong}>{project.name}</span>
-        <span className={styles.muted}>{project.url}</span>
+        <span className={styles.muted}>
+          {project.kind === 'url' ? project.url : startPageOf(project)}
+        </span>
       </div>
       <div className={styles.group} aria-label="Viewport">
         <span>{CATEGORY_LABELS[category]}</span>

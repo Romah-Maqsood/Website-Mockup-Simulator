@@ -42,6 +42,8 @@ Press `Ctrl+C` to stop both.
 
 Copy `.env.example` to `.env.local` to override settings.
 
+- `VITE_APP_ORIGIN`: the origin of the simulator app, the only one the preview host accepts
+  websites from. It defaults to `http://localhost:5173` during development.
 - `VITE_PREVIEW_ORIGIN`: the origin that serves uploaded websites. It defaults to
   `http://localhost:5174` during development and **must** differ from the app's origin.
 
@@ -97,11 +99,33 @@ Dropped or picked files go through `src/features/ingest/` before anything else h
 3. **Tidy.** A folder wrapping the whole site is removed, so `my-site/index.html` becomes
    `index.html`.
 4. **Find the start page.** `index.html`, then `index.htm`, then the only HTML page.
-   Otherwise you choose.
+   Otherwise the likeliest page opens, and you can pick another from the project's menu
+   ("Start page and files").
 
 Limits (in `shared/limits.ts`): 250 MB per upload, 500 MB once extracted, 5,000 files.
 
-Showing uploaded websites in the device frames arrives with the preview host (see Roadmap).
+## How uploaded websites are shown
+
+1. The app sends the website's files to `bridge.html`, a hidden frame on the preview origin.
+   The bridge only accepts messages from the app's origin (`VITE_APP_ORIGIN`).
+2. The bridge keeps a copy in that origin's Cache Storage, under an id that changes whenever
+   the files are replaced, so an old version is never shown.
+3. The device frame opens `/p/<id>/<page>` on the preview origin, and a Service Worker
+   answers every request from that copy. Relative links, `fetch()`, fonts, modules and video
+   seeking work. Root-relative addresses such as `/css/app.css` are sent on to the website's
+   folder.
+
+The copy means an uploaded website takes up about twice its size on disk. Copies of deleted or
+replaced websites are removed automatically.
+
+Known limits:
+
+- Only static websites work. Forms and pages that need a server (PHP, Node) don't.
+- The website runs in a folder, not at the root of a domain. Single-page apps that read
+  `location.pathname` themselves (such as React Router's `BrowserRouter`) may show their "not
+  found" page; hash-based routing works.
+- "Open in a new tab" for uploads needs the app and the preview host to be on the same site
+  (for example two subdomains of one domain). Browsers otherwise keep their storage apart.
 
 ## How projects are saved
 
@@ -126,7 +150,7 @@ preview origin.
 2. ✅ Device preview engine (presets, rotation, scaling, URL mode)
 3. ✅ Upload and ZIP extraction (validation, path safety)
 4. ✅ Project storage and management
-5. Preview host: rendering uploaded multi-file websites
+5. ✅ Preview host: rendering uploaded multi-file websites
 6. Diagnostics (missing files, JavaScript errors, blocked embeds)
 7. Polish (animations, shortcuts, accessibility, export/import)
 8. End-to-end tests and deployment (Cloudflare Pages)

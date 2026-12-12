@@ -67,7 +67,9 @@ function LoadingFrame({ source }: { source: PreviewSource }) {
             <>
               <p className={styles.title}>This is taking a while</p>
               <p className={styles.message}>
-                The site may be slow, or it may not allow being shown inside another page.
+                {source.kind === 'url'
+                  ? 'The site may be slow, or it may not allow being shown inside another page.'
+                  : 'The page may be waiting for something on the internet, or be stuck.'}
               </p>
               <div className={styles.actions}>
                 <Button size="sm" onClick={() => setState('loaded')}>

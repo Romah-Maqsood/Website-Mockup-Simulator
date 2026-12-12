@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import type { DropResult } from '../features/ingest/classifyDrop';
 import { useIngestStore } from '../features/ingest/ingestStore';
+import { startPageOf } from '../features/preview/previewStore';
 import { useProjectStore } from '../features/projects/projectStore';
 import { toast } from '../ui/toastStore';
 import { useLayoutStore } from './layoutStore';
@@ -29,6 +30,20 @@ export function useUploadHandler() {
         replacing === null ? addUpload(site, signal) : replaceFiles(replacing, site, signal),
       );
     if (outcome.status === 'failed') toast.error(REFUSED_TITLE, outcome.reason);
-    if (outcome.status === 'saved' && replacing !== null) toast.success('Files replaced');
+    if (outcome.status !== 'saved') return;
+    if (replacing !== null) toast.success('Files replaced');
+
+    const { projects, activeId } = useProjectStore.getState();
+    const project = projects.find(({ id }) => id === activeId);
+    if (project?.kind !== 'upload') return;
+    const where = 'See “Start page and files” in the project’s menu.';
+    if (project.entryPath === null) {
+      toast.info(
+        `Opened ${startPageOf(project)}`,
+        `It wasn’t clear which page comes first. ${where}`,
+      );
+    } else if (project.warnings.length > 0) {
+      toast.info('Some files need a look', where);
+    }
   }, []);
 }

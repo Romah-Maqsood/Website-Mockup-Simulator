@@ -1,43 +1,7 @@
-.summary {
+.details {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  width: min(600px, 100%);
-  padding: var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-md);
-}
-
-.header {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.headerIcon {
-  flex: none;
-  margin-top: 3px;
-  color: var(--color-success);
-}
-
-.headerText {
-  min-width: 0;
-}
-
-.title {
-  overflow-wrap: anywhere;
-  font-size: var(--text-xl);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
-}
-
-.meta,
-.note {
-  margin-top: var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 .entry {

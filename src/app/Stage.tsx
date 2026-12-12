@@ -1,8 +1,8 @@
 import { DatabaseZap } from 'lucide-react';
 import { IngestProgress } from '../features/ingest/IngestProgress';
 import { PreviewStage } from '../features/preview/PreviewStage';
+import { sourceOf } from '../features/preview/previewStore';
 import { useActiveProject, useProjectStore } from '../features/projects/projectStore';
-import { SiteSummary } from '../features/projects/SiteSummary';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { FirstRun } from './FirstRun';
@@ -14,11 +14,11 @@ export function Stage() {
 
   return (
     <section className={styles.stage} aria-label="Preview">
-      {project?.kind === 'url' ? (
-        <PreviewStage source={project} />
+      {project ? (
+        <PreviewStage project={project} source={sourceOf(project)} />
       ) : (
         <div className={styles.scroller}>
-          {project ? <SiteSummary project={project} /> : <NoProjects />}
+          <NoProjects />
         </div>
       )}
       <IngestProgress />

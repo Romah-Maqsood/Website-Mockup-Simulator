@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { useLayoutStore } from './app/layoutStore';
 import { sanitizeDeviceState, useDeviceStore } from './features/devices/deviceStore';
+import { UserError } from './errors';
+import { prepareSite } from './features/preview/previewBridge';
 import { useProjectStore } from './features/projects/projectStore';
 import { useThemeStore } from './features/theme/themeStore';
 import { projectRepository } from './storage/projectRepository';
@@ -12,6 +14,12 @@ import { useToastStore } from './ui/toastStore';
 // jsdom has no Web Workers, so extract ZIPs directly.
 vi.mock('./features/ingest/zipWorkerClient', async () => ({
   readZipInWorker: (await import('./features/ingest/readZip')).readZip,
+}));
+
+// jsdom can't run the preview host either; its parts have their own tests.
+vi.mock('./features/preview/previewBridge', () => ({
+  prepareSite: vi.fn(async () => {}),
+  pruneSites: vi.fn(async () => {}),
 }));
 
 function dropFiles(files: File[]) {
@@ -37,11 +45,13 @@ function chooseAction(projectName: string, action: string) {
   fireEvent.click(screen.getByRole('menuitem', { name: action }));
 }
 
+const findPreview = (name: string) => screen.findByTitle(`Preview of ${name}`);
+
 const page = (name: string) => new File(['<h1>Hi</h1>'], `${name}.html`);
 
 async function addPage(name: string) {
   dropFiles([page(name)]);
-  await screen.findByRole('article', { name });
+  await findPreview(name);
 }
 
 describe('App shell', () => {
@@ -98,19 +108,33 @@ describe('App shell', () => {
   it('opens a dropped HTML file', async () => {
     await renderApp();
     dropFiles([new File(['<h1>Hi</h1>'], 'landing.html', { type: 'text/html' })]);
-    const site = await screen.findByRole('article', { name: 'landing' });
-    expect(site).toHaveTextContent('1 file');
-    expect(site).toHaveTextContent('Start page');
-    expect(screen.getByRole('radio', { name: 'Desktop' })).toBeDisabled();
+    const frame = await findPreview('landing');
+    expect(frame.getAttribute('src')).toMatch(
+      /^http:\/\/localhost:5174\/p\/[\w-]+\/landing\.html$/,
+    );
+    expect(frame.getAttribute('sandbox')).not.toContain('allow-top-navigation');
+    expect(screen.getByRole('radio', { name: 'Mobile' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Open in a new tab' })).toBeEnabled();
+  });
+
+  it('explains when an upload can’t be shown, and can try again', async () => {
+    vi.mocked(prepareSite).mockRejectedValueOnce(new UserError('The server isn’t running.'));
+    await renderApp();
+    dropFiles([page('landing')]);
+    expect(await screen.findByText('The server isn’t running.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open in a new tab' })).toBeDisabled();
+    // By text: without layout in jsdom, the device frame counts as hidden.
+    fireEvent.click(screen.getByText('Try again'));
+    expect(await findPreview('landing')).toBeInTheDocument();
   });
 
   it('refuses a dropped ZIP without a page, keeping the open website', async () => {
     await renderApp();
     dropFiles([new File(['<h1>Hi</h1>'], 'landing.html')]);
-    await screen.findByRole('article', { name: 'landing' });
+    await findPreview('landing');
     dropFiles([new File([zipSync({ 'app.css': strToU8('a{}') })], 'styles.zip')]);
     expect(await screen.findByRole('alert')).toHaveTextContent('“styles” has no HTML page');
-    expect(screen.getByRole('article', { name: 'landing' })).toBeInTheDocument();
+    expect(screen.getByTitle('Preview of landing')).toBeInTheDocument();
   });
 
   it('explains why an unsupported drop was rejected', async () => {
@@ -210,7 +234,7 @@ describe('App shell', () => {
       await useProjectStore.persist.rehydrate();
 
       await renderApp();
-      expect(await screen.findByRole('article', { name: 'first' })).toBeInTheDocument();
+      expect(await findPreview('first')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /^second/ })).toBeInTheDocument();
     });
 
@@ -218,7 +242,7 @@ describe('App shell', () => {
       await renderApp();
       await addPage('index');
       dropFiles([page('index')]);
-      expect(await screen.findByRole('article', { name: 'index 2' })).toBeInTheDocument();
+      expect(await findPreview('index 2')).toBeInTheDocument();
     });
 
     it('renames a project', async () => {
@@ -234,7 +258,7 @@ describe('App shell', () => {
 
       fireEvent.change(input, { target: { value: ' Client A ' } });
       fireEvent.submit(input);
-      expect(await screen.findByRole('article', { name: 'Client A' })).toBeInTheDocument();
+      expect(await findPreview('Client A')).toBeInTheDocument();
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });
 
@@ -249,7 +273,7 @@ describe('App shell', () => {
 
       chooseAction('second', 'Delete');
       fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
-      expect(await screen.findByRole('article', { name: 'first' })).toBeInTheDocument();
+      expect(await findPreview('first')).toBeInTheDocument();
 
       chooseAction('first', 'Delete');
       fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
@@ -261,10 +285,11 @@ describe('App shell', () => {
       await addPage('landing');
       chooseAction('landing', 'Replace files');
       dropFiles([page('index'), new File(['a{}'], 'app.css')]);
-      await waitFor(() =>
-        expect(screen.getByRole('article', { name: 'landing' })).toHaveTextContent('2 files'),
+      await waitFor(async () =>
+        expect(await projectRepository.list()).toEqual([
+          expect.objectContaining({ name: 'landing', fileCount: 2, entryPath: 'index.html' }),
+        ]),
       );
-      expect(await projectRepository.list()).toHaveLength(1);
     });
 
     it('explains when the browser blocks storage, and can try again', async () => {
@@ -281,15 +306,21 @@ describe('App shell', () => {
     });
   });
 
-  it('opens a ZIP from the file picker and asks for the start page', async () => {
+  it('opens a ZIP from the file picker and lets the start page be changed', async () => {
     await renderApp();
     const html = strToU8('<h1>Hi</h1>');
     const zip = new File([zipSync({ 'site/a.html': html, 'site/b.html': html })], 'site.zip');
     fireEvent.change(screen.getAllByTestId('file-input')[0]!, { target: { files: [zip] } });
 
-    const choice = await screen.findByRole('combobox', { name: 'Which page should open first?' });
-    expect(choice).toHaveValue('');
-    fireEvent.change(choice, { target: { value: 'b.html' } });
-    expect(await screen.findByRole('combobox', { name: 'Start page' })).toHaveValue('b.html');
+    expect((await findPreview('site')).getAttribute('src')).toMatch(/\/a\.html$/);
+    expect(screen.getByText('Opened a.html')).toBeInTheDocument();
+
+    chooseAction('site', 'Start page and files');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Start page' }), {
+      target: { value: 'b.html' },
+    });
+    await waitFor(() =>
+      expect(screen.getByTitle('Preview of site').getAttribute('src')).toMatch(/\/b\.html$/),
+    );
   });
 });

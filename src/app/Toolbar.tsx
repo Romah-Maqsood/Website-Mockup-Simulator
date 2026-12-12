@@ -1,6 +1,6 @@
 import { ExternalLink, FolderOpen, Globe, RefreshCw } from 'lucide-react';
 import { DeviceControls } from '../features/devices/DeviceControls';
-import { openInNewTab, usePreviewStore } from '../features/preview/previewStore';
+import { openInNewTab, sourceOf, usePreviewStore } from '../features/preview/previewStore';
 import { useActiveProject } from '../features/projects/projectStore';
 import { IconButton } from '../ui/IconButton';
 import styles from './Toolbar.module.css';
@@ -8,9 +8,11 @@ import styles from './Toolbar.module.css';
 export function Toolbar() {
   const project = useActiveProject();
   const reload = usePreviewStore((state) => state.reload);
-  // Uploaded websites can't be shown in the device frames yet.
-  const source = project?.kind === 'url' ? project : null;
-  const disabled = source === null;
+  const site = usePreviewStore((state) => state.site);
+  const disabled = project === null;
+  // An uploaded website has no address to open until its files are in place.
+  const canOpen =
+    project?.kind === 'url' || (site?.step === 'ready' && site.contentId === project?.contentId);
   const Icon = project?.kind === 'url' ? Globe : FolderOpen;
 
   return (
@@ -41,8 +43,8 @@ export function Toolbar() {
           <IconButton
             label="Open in a new tab"
             icon={<ExternalLink />}
-            onClick={() => source && openInNewTab(source)}
-            disabled={disabled}
+            onClick={() => project && openInNewTab(sourceOf(project))}
+            disabled={!canOpen}
           />
         </div>
       </div>
